@@ -65,9 +65,7 @@
                 ["@type"] = "Product",
                 ["name"] = Model.ProductName,
                 ["description"] = seoProductDescription,
-                ["sku"] = Model.ProductId.ToString(
-                    CultureInfo.InvariantCulture
-                ),
+                ["sku"] = Model.ProductId.ToString(CultureInfo.InvariantCulture),
                 ["image"] = seoProductImage == null
                     ? null
                     : new[] { seoProductImage },
@@ -89,6 +87,9 @@
 
     var hasStock = Model.StockQuantity > 0;
     var commentCount = Model.Comments?.Count() ?? 0;
+
+    // مقدار عددی بدون وابستگی به culture (برای JS)
+    var priceForJs = Model.Price.ToString("0.##", CultureInfo.InvariantCulture);
 }
 
 <!-- Product ID -->
@@ -253,7 +254,7 @@
                 <div class="purchase-price">
 
                     <span>
-                        قیمت
+                        قیمت واحد
                     </span>
 
                     <strong id="basePriceShow">
@@ -270,32 +271,59 @@
 
                 <input id="basePrice"
                        type="hidden"
-                       value="@Model.Price" />
+                       value="@priceForJs" />
 
 
                 @if (hasStock)
                 {
                     <div class="purchase-controls">
 
-                        <div class="quantity-control">
+                        <div class="quantity-row">
 
-                            <label for="countInput">
+                            <label for="countInput"
+                                   class="quantity-label">
                                 تعداد
                             </label>
 
-                            <input id="countInput"
-                                   type="number"
-                                   min="1"
-                                   max="@Model.StockQuantity"
-                                   value="1"
-                                   class="product-quantity-input"
-                                   inputmode="numeric" />
+                            <div class="product-qty"
+                                 role="group"
+                                 aria-label="انتخاب تعداد">
+
+                                <button type="button"
+                                        id="qtyMinus"
+                                        class="product-qty-btn"
+                                        aria-label="کاهش تعداد"
+                                        disabled>
+                                    <i class="fa fa-minus"
+                                       aria-hidden="true"></i>
+                                </button>
+
+                                <input id="countInput"
+                                       type="text"
+                                       value="1"
+                                       class="product-qty-input"
+                                       inputmode="numeric"
+                                       autocomplete="off"
+                                       maxlength="@Model.StockQuantity.ToString().Length"
+                                       aria-label="تعداد" />
+
+                                <button type="button"
+                                        id="qtyPlus"
+                                        class="product-qty-btn"
+                                        aria-label="افزایش تعداد"
+                                @(Model.StockQuantity <= 1 ? "disabled" : null)>
+                                    <i class="fa fa-plus"
+                                       aria-hidden="true"></i>
+                                </button>
+
+                            </div>
 
                         </div>
 
 
                         <span id="stockMessage"
-                              class="product-stock-message">
+                              class="product-stock-message"
+                              aria-live="polite">
 
                             موجودی انبار:
                             @Model.StockQuantity.ToString("N0")
@@ -306,7 +334,23 @@
                     </div>
 
 
+                    <div class="purchase-total">
+
+                        <span>
+                            مبلغ کل
+                        </span>
+
+                        <strong id="totalPriceShow"
+                                aria-live="polite">
+                            @Model.Price.ToString("N0")
+                            تومان
+                        </strong>
+
+                    </div>
+
+
                     <button type="button"
+                            id="addToBasketBtn"
                             onclick="AddToBasket()"
                             class="product-add-btn">
 

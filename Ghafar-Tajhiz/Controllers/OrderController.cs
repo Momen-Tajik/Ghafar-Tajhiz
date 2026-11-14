@@ -1,4 +1,5 @@
 ﻿using BusinessLogic.BasketItemServices;
+using BusinessLogic.BasketItemServices.Models;
 using BusinessLogic.BasketServices;
 using Ghafar_Tajhiz.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -164,12 +165,76 @@ namespace Ghafar_Tajhiz.Controllers
             });
         }
 
-
         // =========================================================
-        // Submit Payment + Receipt
+        // Update Basket Item
         // =========================================================
 
-        [HttpPost]
+
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UpdateBasketItemQty(
+    [FromBody] UpdateBasketItemQtyDto model)
+    {
+        if (model == null || !ModelState.IsValid)
+        {
+            return BadRequest(new { res = false, msg = "اطلاعات نامعتبر است." });
+        }
+
+        var userId = GetCurrentUserId();
+        if (!userId.HasValue)
+        {
+            return Unauthorized(new
+            {
+                res = false,
+                msg = "لطفاً ابتدا وارد حساب کاربری شوید."
+            });
+        }
+
+        var result = await _basketItemService.UpdateQtyAsync(
+            model.BasketItemId, model.Qty, userId.Value);
+
+        return result.Status switch
+        {
+            UpdateQtyStatus.Success => Ok(new
+            {
+                res = true,
+                msg = result.Message,
+                qty = result.Qty,
+                unitPrice = result.UnitPrice,
+                lineTotal = result.LineTotal,
+                basketTotal = result.BasketTotal,
+                basketCount = result.BasketCount,
+                maxQty = result.MaxQty
+            }),
+
+            UpdateQtyStatus.NotFound => NotFound(new
+            {
+                res = false,
+                msg = result.Message
+            }),
+
+            UpdateQtyStatus.Error => StatusCode(500, new
+            {
+                res = false,
+                msg = result.Message
+            }),
+
+            _ => BadRequest(new
+            {
+                res = false,
+                msg = result.Message,
+                qty = result.Qty,
+                maxQty = result.MaxQty
+            })
+        };
+    }
+
+    // =========================================================
+    // Submit Payment + Receipt
+    // =========================================================
+
+    [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Pay(
             [FromForm] PayDto model)
