@@ -29,7 +29,7 @@ namespace BusinessLogic.BasketServices
         // Add Product To Basket
         // =========================================================
 
-        public async Task<bool> AddToBasket(
+        public async Task<AddToBasketResult> AddToBasket(
             int productId,
             int qty,
             int userId)
@@ -38,7 +38,9 @@ namespace BusinessLogic.BasketServices
                 qty <= 0 ||
                 userId <= 0)
             {
-                return false;
+                return AddToBasketResult.Fail(
+                    AddToBasketStatus.InvalidRequest,
+                    "اطلاعات نامعتبر است.");
             }
 
             var product = await _context.Products
@@ -46,14 +48,41 @@ namespace BusinessLogic.BasketServices
                     p.ProductId == productId &&
                     p.IsAvailable);
 
-            if (product == null)
-                return false;
+            if (product == null ||
+                product.StockQuantity <= 0)
+            {
+                return AddToBasketResult.Fail(
+                    AddToBasketStatus.ProductUnavailable,
+                    "این محصول در حال حاضر موجود نیست.");
+            }
 
             var basket = await _context.Baskets
                 .Include(b => b.BasketItems)
                 .FirstOrDefaultAsync(b =>
                     b.UserId == userId &&
                     b.Status == BasketStatus.PendingPayment);
+
+            var basketItem = basket?.BasketItems
+                .FirstOrDefault(i =>
+                    i.ProductId == productId);
+
+            var currentQuantity =
+                basketItem?.Qty ?? 0;
+
+            // long: جلوگیری از سرریز int با مقدارهای خیلی بزرگ
+            var newQuantity =
+                (long)currentQuantity + qty;
+
+            if (newQuantity > product.StockQuantity)
+            {
+                var message = currentQuantity > 0
+                    ? $"موجودی این محصول {product.StockQuantity:N0} عدد است و {currentQuantity:N0} عدد از آن در سبد خرید شما قرار دارد."
+                    : $"حداکثر تعداد قابل سفارش این محصول {product.StockQuantity:N0} عدد است.";
+
+                return AddToBasketResult.Fail(
+                    AddToBasketStatus.NotEnoughStock,
+                    message);
+            }
 
             if (basket == null)
             {
@@ -66,19 +95,6 @@ namespace BusinessLogic.BasketServices
 
                 _context.Baskets.Add(basket);
             }
-
-            var basketItem = basket.BasketItems
-                .FirstOrDefault(i =>
-                    i.ProductId == productId);
-
-            var currentQuantity =
-                basketItem?.Qty ?? 0;
-
-            var newQuantity =
-                currentQuantity + qty;
-
-            if (newQuantity > product.StockQuantity)
-                return false;
 
             if (basketItem == null)
             {
@@ -94,7 +110,7 @@ namespace BusinessLogic.BasketServices
             }
             else
             {
-                basketItem.Qty = newQuantity;
+                basketItem.Qty = (int)newQuantity;
                 basketItem.UnitPrice = product.Price;
             }
 
@@ -110,10 +126,13 @@ namespace BusinessLogic.BasketServices
                     productId,
                     userId);
 
-                return false;
+                return AddToBasketResult.Fail(
+                    AddToBasketStatus.Error,
+                    "افزودن به سبد خرید انجام نشد. لطفاً دوباره تلاش کنید.");
             }
 
-            return true;
+            return AddToBasketResult.Ok(
+                "محصول با موفقیت به سبد خرید اضافه شد.");
         }
 
         // =========================================================

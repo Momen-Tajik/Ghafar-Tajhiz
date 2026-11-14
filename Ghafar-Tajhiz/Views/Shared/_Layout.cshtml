@@ -117,6 +117,38 @@
 
     var footerYear = new string(
         persianYear.Select(c => persianDigits[c - '0']).ToArray());
+
+    // Current route
+    var currentController =
+        ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+
+    var currentAction =
+        ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    // Active navigation items
+    var isHome = currentController == "Home"
+                 && currentAction == "Index";
+
+    var isProducts = currentController == "Product"
+                     && currentAction == "ProductList";
+
+    var isSupport = currentController == "Home"
+                    && currentAction == "Support";
+
+    var isAbout = currentController == "Home"
+                  && currentAction == "AboutUs";
+
+    var isCart = currentController == "Order"
+                 && currentAction == "Basket";
+
+    var isProfile = currentController == "Profile";
+
+    // Helper functions
+    Func<bool, string> Act = active =>
+        active ? " is-active" : "";
+
+    Func<bool, string> Cur = active =>
+        active ? "page" : "false";
 }
 
 <!DOCTYPE html>
@@ -203,108 +235,204 @@
         پرش به محتوای اصلی
     </a>
 
-    <!-- HEADER -->
     <header class="site-header">
         <nav class="site-nav" aria-label="منوی اصلی">
             <div class="nav-container">
 
-                <!-- Mobile header -->
-                <div class="mobile-navbar">
+                <!-- Logo (right side in RTL) -->
+                <a asp-controller="Home" asp-action="Index" class="nav-logo">
+                    <img src="~/asstes/icon/Logo.svg"
+                         alt="@seoSiteName"
+                         height="50" />
+                </a>
+
+                <!-- Mobile: cart + hamburger -->
+                <div class="nav-mobile-actions">
+
+                    <a asp-controller="Order"
+                       asp-action="Basket"
+                       class="nav-icon-btn@(Act(isCart))"
+                       aria-current="@Cur(isCart)"
+                       rel="nofollow">
+                        <span class="nav-cart-icon">
+                            <i class="fa fa-shopping-cart" aria-hidden="true"></i>
+                            <span id="cart-badge-mobile" class="cart-badge" data-count="0">0</span>
+                        </span>
+                        <span class="visually-hidden">سبد خرید</span>
+                    </a>
 
                     <button type="button"
                             id="mobileNavbarBtn"
-                            class="mobile-menu-btn"
+                            class="nav-icon-btn"
                             aria-label="باز کردن منو"
                             aria-controls="desktopnavbar"
                             aria-expanded="false">
                         <i class="fa fa-bars" aria-hidden="true"></i>
                     </button>
 
-                    <a asp-controller="Home"
-                       asp-action="Index"
-                       class="mobile-logo-link">
-                        <img class="mobile-logo"
-                             src="~/asstes/icon/Logo.svg"
-                             alt="@seoSiteName"
-                             height="40" />
-                    </a>
-
                 </div>
 
-                <!-- Main navigation -->
-                <div class="desktopnavbar" id="desktopnavbar">
+                <!-- Links + user area (drawer on mobile, inline on desktop) -->
+                <div class="nav-collapse" id="desktopnavbar">
 
-                    <a asp-controller="Home"
-                       asp-action="Index"
-                       class="nav-logo-link">
-                        <img class="logo"
-                             src="~/asstes/icon/Logo.svg"
-                             alt="@seoSiteName"
-                             height="50" />
-                    </a>
+                    <!-- Main links (center) -->
+                    <ul class="nav-links">
 
-                    <div class="nav-links">
+                        <li>
+                            <a asp-controller="Home"
+                               asp-action="Index"
+                               class="nav-item@(Act(isHome))"
+                               aria-current="@Cur(isHome)">
+                                <i class="fa fa-home nav-icon" aria-hidden="true"></i>
+                                <span>صفحه اصلی</span>
+                            </a>
+                        </li>
 
-                        <a asp-controller="Home"
-                           asp-action="Index"
-                           class="nav-item">
-                            <i class="fa fa-home" aria-hidden="true"></i>
-                            <span>صفحه اصلی</span>
-                        </a>
+                        <li>
+                            <a asp-controller="Product"
+                               asp-action="ProductList"
+                               class="nav-item@(Act(isProducts))"
+                               aria-current="@Cur(isProducts)">
+                                <i class="fa fa-th-large nav-icon" aria-hidden="true"></i>
+                                <span>محصولات</span>
+                            </a>
+                        </li>
 
-                        <a asp-controller="Product"
-                           asp-action="ProductList"
-                           class="nav-item">
-                            <i class="fa fa-th-large" aria-hidden="true"></i>
-                            <span>محصولات</span>
-                        </a>
+                        <!-- Support dropdown -->
+                        <li class="nav-dropdown" data-nav-dropdown>
+                            <button type="button"
+                                    class="nav-item@(Act(isSupport))"
+                                    data-nav-dropdown-toggle
+                                    aria-expanded="false"
+                                    aria-controls="supportMenu">
+                                <i class="fa fa-life-ring nav-icon" aria-hidden="true"></i>
+                                <span>پشتیبانی</span>
+                                <i class="fa fa-angle-down nav-caret" aria-hidden="true"></i>
+                            </button>
 
+                            <div class="nav-dropdown-menu" id="supportMenu">
+                                <ul class="nav-dropdown-inner">
+                                    <li>
+                                        <a asp-controller="Home"
+                                           asp-action="Support"
+                                           asp-fragment="new-request"
+                                           class="nav-dropdown-item">
+                                            <span class="nav-dropdown-icon"><i class="fa fa-plus-circle" aria-hidden="true"></i></span>
+                                            <span>ثبت درخواست پشتیبانی</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="Home"
+                                           asp-action="Support"
+                                           asp-fragment="track-requests"
+                                           class="nav-dropdown-item">
+                                            <span class="nav-dropdown-icon"><i class="fa fa-search" aria-hidden="true"></i></span>
+                                            <span>پیگیری درخواست‌ها</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="Home"
+                                           asp-action="Support"
+                                           asp-fragment="faq"
+                                           class="nav-dropdown-item">
+                                            <span class="nav-dropdown-icon"><i class="fa fa-question-circle" aria-hidden="true"></i></span>
+                                            <span>سؤالات متداول</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="Home"
+                                           asp-action="Support"
+                                           asp-fragment="contact"
+                                           class="nav-dropdown-item">
+                                            <span class="nav-dropdown-icon"><i class="fa fa-phone" aria-hidden="true"></i></span>
+                                            <span>تماس با ما</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+
+                        <li>
+                            <a asp-controller="Home"
+                               asp-action="AboutUs"
+                               class="nav-item@(Act(isAbout))"
+                               aria-current="@Cur(isAbout)">
+                                <i class="fa fa-info-circle nav-icon" aria-hidden="true"></i>
+                                <span>درباره ما</span>
+                            </a>
+                        </li>
+
+                    </ul>
+
+                    <!-- User area (left side in RTL) -->
+                    <div class="nav-actions">
+
+                        <!-- Desktop cart (mobile cart lives in the header bar) -->
                         <a asp-controller="Order"
                            asp-action="Basket"
-                           class="nav-item nav-cart"
+                           class="nav-item nav-cart@(Act(isCart))"
+                           aria-current="@Cur(isCart)"
                            rel="nofollow">
-                            <i class="fa fa-shopping-cart" aria-hidden="true"></i>
+                            <span class="nav-cart-icon">
+                                <i class="fa fa-shopping-cart nav-icon" aria-hidden="true"></i>
+                                <span id="cart-badge-desktop" class="cart-badge" data-count="0">0</span>
+                            </span>
                             <span>سبد خرید</span>
-                            <span id="cart-badge-desktop" class="cart-badge">0</span>
                         </a>
 
-                        @if (SignInManager.IsSignedIn(User))
-                        {
-                            <a asp-controller="Profile"
-                               asp-action="Index"
-                               class="nav-item"
-                               rel="nofollow">
-                                <i class="fa fa-user" aria-hidden="true"></i>
-                                <span>پروفایل</span>
-                            </a>
+                        <!-- Account slot: always the last item -->
+                        <div class="nav-account">
+                            @if (SignInManager.IsSignedIn(User))
+                            {
+                                <div class="nav-dropdown" data-nav-dropdown>
+                                    <button type="button"
+                                            class="nav-item nav-item--outline@(Act(isProfile))"
+                                            data-nav-dropdown-toggle
+                                            aria-expanded="false"
+                                            aria-controls="profileMenu">
+                                        <i class="fa fa-user nav-icon" aria-hidden="true"></i>
+                                        <span>پروفایل</span>
+                                        <i class="fa fa-angle-down nav-caret" aria-hidden="true"></i>
+                                    </button>
 
-                            <form asp-controller="Account"
-                                  asp-action="Logout"
-                                  method="post"
-                                  class="logout-form">
-                                <button type="submit" class="nav-item nav-logout">
-                                    <i class="fa fa-sign-out" aria-hidden="true"></i>
-                                    <span>خروج</span>
-                                </button>
-                            </form>
-                        }
-                        else
-                        {
-                            <a asp-controller="Account"
-                               asp-action="Login"
-                               class="nav-item"
-                               rel="nofollow">
-                                <i class="fa fa-sign-in" aria-hidden="true"></i>
-                                <span>ورود / ثبت نام</span>
-                            </a>
-                        }
-
-                        <a asp-controller="Home"
-                           asp-action="AboutUs"
-                           class="nav-item">
-                            <i class="fa fa-info-circle" aria-hidden="true"></i>
-                            <span>درباره ما</span>
-                        </a>
+                                    <div class="nav-dropdown-menu nav-dropdown-menu--start" id="profileMenu">
+                                        <ul class="nav-dropdown-inner">
+                                            <li>
+                                                <a asp-controller="Profile"
+                                                   asp-action="Index"
+                                                   class="nav-dropdown-item"
+                                                   rel="nofollow">
+                                                    <span class="nav-dropdown-icon"><i class="fa fa-id-card-o" aria-hidden="true"></i></span>
+                                                    <span>پروفایل و سفارش‌ها</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-dropdown-sep" aria-hidden="true"></li>
+                                            <li>
+                                                <form asp-controller="Account"
+                                                      asp-action="Logout"
+                                                      method="post"
+                                                      class="nav-logout-form">
+                                                    <button type="submit" class="nav-dropdown-item nav-dropdown-item--danger">
+                                                        <span class="nav-dropdown-icon"><i class="fa fa-sign-out" aria-hidden="true"></i></span>
+                                                        <span>خروج از حساب</span>
+                                                    </button>
+                                                </form>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <a asp-controller="Account"
+                                   asp-action="Login"
+                                   class="nav-login-btn"
+                                   rel="nofollow">
+                                    <i class="fa fa-sign-in" aria-hidden="true"></i>
+                                    <span>ورود / ثبت نام</span>
+                                </a>
+                            }
+                        </div>
 
                     </div>
                 </div>

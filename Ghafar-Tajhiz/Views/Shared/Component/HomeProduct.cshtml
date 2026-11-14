@@ -49,12 +49,13 @@
                                     @item.Price.ToString("N0") تومان
                                 </p>
 
-                                <a asp-controller="Product"
-                                   asp-action="Index"
-                                   asp-route-id="@item.ProductId"
-                                   class="btnProduct">
-                                    مشاهده محصول
-                                </a>
+                                <partial name="~/Views/Shared/_ProductCardActions.cshtml"
+                                         model="new ProductCardActionsViewModel
+                                                {
+                                                    ProductId = item.ProductId,
+                                                    StockQuantity = item.StockQuantity,
+                                                    IsAvailable = item.IsAvailable
+                                                }" />
 
                             </div>
 

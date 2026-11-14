@@ -1,0 +1,75 @@
+﻿@model Ghafar_Tajhiz.ViewModels.ProductCardActionsViewModel
+
+@*
+    دکمه‌های مشترک کارت محصول (صفحه اصلی + لیست محصولات)
+    منطق + و − و افزودن به سبد در script.js و با data-attributeها انجام می‌شود.
+*@
+
+@if (Model.CanBuy)
+{
+    <div class="card-actions"
+         data-product-id="@Model.ProductId"
+         data-stock="@Model.StockQuantity"
+         data-qty="1">
+
+        <div class="card-qty"
+             role="group"
+             aria-label="انتخاب تعداد">
+
+            <button type="button"
+                    class="card-qty-btn"
+                    data-card-action="minus"
+                    aria-label="کاهش تعداد"
+                    disabled>
+                <i class="fa fa-minus" aria-hidden="true"></i>
+            </button>
+
+            <span class="card-qty-value"
+                  aria-live="polite">1</span>
+
+            <button type="button"
+                    class="card-qty-btn"
+                    data-card-action="plus"
+                    aria-label="افزایش تعداد"
+                    disabled="@(Model.StockQuantity <= 1 ? "disabled" : null)">
+                <i class="fa fa-plus" aria-hidden="true"></i>
+            </button>
+
+        </div>
+
+        <button type="button"
+                class="card-add-btn"
+                data-card-action="add">
+            <i class="fa fa-shopping-cart" aria-hidden="true"></i>
+            افزودن به سبد خرید
+        </button>
+
+        <a asp-controller="Product"
+           asp-action="Index"
+           asp-route-id="@Model.ProductId"
+           class="card-details-btn">
+            جزئیات
+            <i class="fa fa-arrow-left" aria-hidden="true"></i>
+        </a>
+
+    </div>
+}
+else
+{
+    <div class="card-actions">
+
+        <span class="card-unavailable">
+            <i class="fa fa-times-circle" aria-hidden="true"></i>
+            ناموجود
+        </span>
+
+        <a asp-controller="Product"
+           asp-action="Index"
+           asp-route-id="@Model.ProductId"
+           class="card-details-btn">
+            جزئیات
+            <i class="fa fa-arrow-left" aria-hidden="true"></i>
+        </a>
+
+    </div>
+}

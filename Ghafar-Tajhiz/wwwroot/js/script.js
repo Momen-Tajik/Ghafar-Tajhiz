@@ -1,70 +1,220 @@
 /* =========================================================
    NAVBAR
-========================================================= */
+   ========================================================= */
 
 document.addEventListener("DOMContentLoaded", function () {
 
     const navButton =
         document.getElementById("mobileNavbarBtn");
 
-    const mobileNav =
+    const navMenu =
         document.getElementById("desktopnavbar");
 
-    if (!navButton || !mobileNav) {
+    if (!navButton || !navMenu) {
         return;
+    }
+
+    const icon =
+        navButton.querySelector("i");
+
+    const desktopQuery =
+        window.matchMedia("(min-width: 992px)");
+
+    // hover فقط برای ماوس روی دسکتاپ؛ لمسی و کیبورد با کلیک کار می‌کنند
+    const hoverQuery =
+        window.matchMedia(
+            "(min-width: 992px) and (hover: hover) and (pointer: fine)"
+        );
+
+    const dropdowns =
+        Array.from(navMenu.querySelectorAll("[data-nav-dropdown]"));
+
+
+    /* ---------- Dropdowns ---------- */
+
+    function setDropdown(dropdown, open) {
+
+        const toggle =
+            dropdown.querySelector("[data-nav-dropdown-toggle]");
+
+        dropdown.classList.toggle("is-open", open);
+
+        if (toggle) {
+            toggle.setAttribute("aria-expanded", String(open));
+        }
+    }
+
+    function closeDropdowns(except) {
+
+        dropdowns.forEach(dropdown => {
+
+            if (dropdown !== except) {
+                setDropdown(dropdown, false);
+            }
+        });
+    }
+
+    dropdowns.forEach(dropdown => {
+
+        const toggle =
+            dropdown.querySelector("[data-nav-dropdown-toggle]");
+
+        let closeTimer = null;
+
+        if (!toggle) {
+            return;
+        }
+
+        toggle.addEventListener("click", function (event) {
+
+            // کلیک ماوس روی دسکتاپ: منو قبلاً با hover باز شده است
+            const mouseClick =
+                event.detail > 0 && hoverQuery.matches;
+
+            if (mouseClick && dropdown.classList.contains("is-open")) {
+                return;
+            }
+
+            const open =
+                !dropdown.classList.contains("is-open");
+
+            closeDropdowns(dropdown);
+
+            setDropdown(dropdown, open);
+        });
+
+        dropdown.addEventListener("pointerenter", function (event) {
+
+            if (event.pointerType !== "mouse" || !hoverQuery.matches) {
+                return;
+            }
+
+            clearTimeout(closeTimer);
+
+            closeDropdowns(dropdown);
+
+            setDropdown(dropdown, true);
+        });
+
+        dropdown.addEventListener("pointerleave", function (event) {
+
+            if (event.pointerType !== "mouse" || !hoverQuery.matches) {
+                return;
+            }
+
+            closeTimer = setTimeout(
+                () => setDropdown(dropdown, false),
+                150
+            );
+        });
+
+        // خروج فوکوس کیبورد از منو
+        dropdown.addEventListener("focusout", function (event) {
+
+            if (
+                event.relatedTarget &&
+                !dropdown.contains(event.relatedTarget)
+            ) {
+                setDropdown(dropdown, false);
+            }
+        });
+    });
+
+
+    /* ---------- Mobile menu ---------- */
+
+    function setMenu(open) {
+
+        navMenu.classList.toggle("active", open);
+
+        navButton.setAttribute("aria-expanded", String(open));
+
+        navButton.setAttribute(
+            "aria-label",
+            open ? "بستن منو" : "باز کردن منو"
+        );
+
+        if (icon) {
+            icon.classList.toggle("fa-bars", !open);
+            icon.classList.toggle("fa-times", open);
+        }
+
+        if (!open) {
+            closeDropdowns();
+        }
     }
 
     navButton.addEventListener("click", function () {
 
-        const isOpen =
-            mobileNav.classList.toggle("active");
-
-        navButton.setAttribute(
-            "aria-expanded",
-            isOpen.toString()
-        );
-
-        const icon =
-            navButton.querySelector("i");
-
-        if (icon) {
-            icon.classList.toggle("fa-bars", !isOpen);
-            icon.classList.toggle("fa-times", isOpen);
-        }
+        setMenu(!navMenu.classList.contains("active"));
     });
 
     // بستن منوی موبایل هنگام کلیک روی لینک
-    mobileNav
-        .querySelectorAll("a")
-        .forEach(link => {
+    navMenu.addEventListener("click", function (event) {
 
-            link.addEventListener("click", function () {
+        const link =
+            event.target.closest("a");
 
-                if (
-                    window.innerWidth <= 760 &&
-                    mobileNav.classList.contains("active")
-                ) {
+        if (link && !desktopQuery.matches) {
+            setMenu(false);
+        }
+    });
 
-                    mobileNav.classList.remove("active");
+    // کلیک بیرون از منو
+    document.addEventListener("click", function (event) {
 
-                    navButton.setAttribute(
-                        "aria-expanded",
-                        "false"
-                    );
+        if (event.target.closest(".site-nav")) {
+            return;
+        }
 
-                    const icon =
-                        navButton.querySelector("i");
+        closeDropdowns();
 
-                    if (icon) {
-                        icon.classList.remove("fa-times");
-                        icon.classList.add("fa-bars");
-                    }
-                }
-            });
-        });
+        if (navMenu.classList.contains("active")) {
+            setMenu(false);
+        }
+    });
+
+    // Escape
+    document.addEventListener("keydown", function (event) {
+
+        if (event.key !== "Escape") {
+            return;
+        }
+
+        const openDropdown =
+            dropdowns.find(d => d.classList.contains("is-open"));
+
+        if (openDropdown) {
+
+            setDropdown(openDropdown, false);
+
+            const toggle =
+                openDropdown.querySelector("[data-nav-dropdown-toggle]");
+
+            if (toggle) {
+                toggle.focus();
+            }
+
+            return;
+        }
+
+        if (navMenu.classList.contains("active")) {
+
+            setMenu(false);
+
+            navButton.focus();
+        }
+    });
+
+    // تغییر اندازهٔ صفحه: حالت باز را ریست کن
+    desktopQuery.addEventListener("change", function () {
+
+        setMenu(false);
+
+        closeDropdowns();
+    });
 
 });
-
 
 /* =========================================================
    HELPERS
@@ -373,6 +523,118 @@ function initializeQuantityInput() {
 
 
 /* =========================================================
+   PRODUCT CARDS (صفحه اصلی + لیست محصولات)
+========================================================= */
+
+function getCardData(box) {
+
+    return {
+        productId: Number(box.dataset.productId) || 0,
+        stock: parseInt(box.dataset.stock, 10) || 0,
+        qty: Math.max(1, parseInt(box.dataset.qty, 10) || 1)
+    };
+}
+
+
+function renderCard(box) {
+
+    const card =
+        getCardData(box);
+
+    const value =
+        box.querySelector(".card-qty-value");
+
+    const minus =
+        box.querySelector('[data-card-action="minus"]');
+
+    const plus =
+        box.querySelector('[data-card-action="plus"]');
+
+    if (value) {
+        value.textContent = card.qty;
+    }
+
+    if (minus) {
+        minus.disabled = card.qty <= 1;
+    }
+
+    if (plus) {
+        plus.disabled = card.qty >= card.stock;
+    }
+}
+
+
+function initializeProductCards() {
+
+    document
+        .querySelectorAll(".card-actions[data-stock]")
+        .forEach(renderCard);
+
+    // event delegation: برای همهٔ کارت‌ها (از جمله اسلایدر Owl) کار می‌کند
+    document.addEventListener("click", async function (event) {
+
+        const button =
+            event.target.closest("[data-card-action]");
+
+        if (!button || button.disabled) {
+            return;
+        }
+
+        const box =
+            button.closest(".card-actions");
+
+        if (!box) {
+            return;
+        }
+
+        const action =
+            button.dataset.cardAction;
+
+        const card =
+            getCardData(box);
+
+        if (action === "plus" || action === "minus") {
+
+            const next =
+                Math.min(
+                    Math.max(card.qty + (action === "plus" ? 1 : -1), 1),
+                    card.stock
+                );
+
+            box.dataset.qty = next;
+
+            renderCard(box);
+
+            return;
+        }
+
+        if (action === "add") {
+
+            if (card.productId <= 0 || card.stock <= 0) {
+                return;
+            }
+
+            button.disabled = true;
+
+            try {
+
+                const added =
+                    await addProductToBasket(card.productId, card.qty);
+
+                if (added) {
+                    box.dataset.qty = 1;
+                    renderCard(box);
+                }
+            }
+            finally {
+                button.disabled = false;
+            }
+        }
+    });
+}
+
+
+/* =========================================================
    PASSWORD
 ========================================================= */
 
@@ -531,6 +793,103 @@ function initializeProductModal() {
    BASKET - ADD / REMOVE
 ========================================================= */
 
+function showLoginRequired() {
+
+    Swal.fire({
+        title: "نیاز به ورود",
+        text: "برای افزودن محصول به سبد خرید ابتدا وارد حساب کاربری خود شوید.",
+        icon: "info",
+        showCancelButton: true,
+        confirmButtonText: "ورود / ثبت نام",
+        cancelButtonText: "بعداً"
+    }).then(result => {
+
+        if (result.isConfirmed) {
+            location.href = "/Account/Login";
+        }
+    });
+}
+
+
+// ارسال درخواست افزودن به سبد؛ true یعنی موفق
+// (پیام موفقیت/خطا همین‌جا نمایش داده می‌شود)
+async function addProductToBasket(productId, qty) {
+
+    const token =
+        getAntiForgeryToken();
+
+    if (!token) {
+        showFailAlert("خطا", "توکن امنیتی یافت نشد.");
+        return false;
+    }
+
+    try {
+
+        const response =
+            await fetch("/Order/AddToBasket", {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json",
+                    "RequestVerificationToken": token,
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+
+                body: JSON.stringify({
+                    productId: productId,
+                    qty: qty
+                })
+            });
+
+        if (response.status === 401) {
+            showLoginRequired();
+            return false;
+        }
+
+        if (response.status === 403) {
+            showFailAlert(
+                "دسترسی غیرمجاز",
+                "شما اجازه انجام این عملیات را ندارید."
+            );
+            return false;
+        }
+
+        const data =
+            await parseResponse(response);
+
+        if (!data.res) {
+            showFailAlert(
+                "خطا",
+                data.msg || "افزودن به سبد خرید انجام نشد."
+            );
+            return false;
+        }
+
+        showSuccessAlert(
+            "",
+            data.msg || "محصول به سبد خرید اضافه شد."
+        );
+
+        await updateCartBadge();
+
+        return true;
+
+    }
+    catch (error) {
+
+        console.error("AddToBasket Error:", error);
+
+        showFailAlert(
+            "خطا",
+            error?.msg || "خطای غیرمنتظره‌ای رخ داد."
+        );
+
+        return false;
+    }
+}
+
+
+// دکمهٔ «افزودن به سبد خرید» صفحهٔ محصول
 async function AddToBasket() {
 
     const productIdElement =
@@ -577,79 +936,12 @@ async function AddToBasket() {
 
     updatePrice();
 
-    const token =
-        getAntiForgeryToken();
-
-    if (!token) {
-        showFailAlert("خطا", "توکن امنیتی یافت نشد.");
-        return;
-    }
-
     if (addButton) {
         addButton.disabled = true;
     }
 
     try {
-
-        const response =
-            await fetch("/Order/AddToBasket", {
-                method: "POST",
-
-                headers: {
-                    "Content-Type": "application/json",
-                    "RequestVerificationToken": token,
-                    "X-Requested-With": "XMLHttpRequest"
-                },
-
-                body: JSON.stringify({
-                    productId: productId,
-                    qty: qty
-                })
-            });
-
-        if (response.status === 401) {
-            showFailAlert(
-                "نیاز به ورود",
-                "ابتدا وارد حساب کاربری خود شوید."
-            );
-            return;
-        }
-
-        if (response.status === 403) {
-            showFailAlert(
-                "دسترسی غیرمجاز",
-                "شما اجازه انجام این عملیات را ندارید."
-            );
-            return;
-        }
-
-        const data =
-            await parseResponse(response);
-
-        if (!data.res) {
-            showFailAlert(
-                "خطا",
-                data.msg || "افزودن به سبد خرید انجام نشد."
-            );
-            return;
-        }
-
-        showSuccessAlert(
-            "",
-            data.msg || "محصول به سبد خرید اضافه شد."
-        );
-
-        await updateCartBadge();
-
-    }
-    catch (error) {
-
-        console.error("AddToBasket Error:", error);
-
-        showFailAlert(
-            "خطا",
-            error?.msg || "خطای غیرمنتظره‌ای رخ داد."
-        );
+        await addProductToBasket(productId, qty);
     }
     finally {
 
@@ -1389,6 +1681,8 @@ function showFailAlert(
 document.addEventListener("DOMContentLoaded", function () {
 
     initializeQuantityInput();
+
+    initializeProductCards();
 
     initializePasswordToggle();
 
