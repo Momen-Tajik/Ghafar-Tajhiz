@@ -79,7 +79,7 @@
                 ["url"] = seoOrigin,
                 ["logo"] = logoUrl,
                 ["description"] =
-                    "تولید و فروش تجهیزات آشپزخانه صنعتی: جوجه‌گردان، کباب ترکی، فر ساندویچ و فر پیتزا",
+                            "تولید و فروش تجهیزات آشپزخانه صنعتی: جوجه‌گردان، کباب ترکی، فر ساندویچ و فر پیتزا",
                 ["areaServed"] = "IR"
             };
 
@@ -132,8 +132,8 @@
     var isProducts = currentController == "Product"
                      && currentAction == "ProductList";
 
-    var isSupport = currentController == "Home"
-                    && currentAction == "Support";
+    var isContactUs = currentController == "Home"
+                      && currentAction == "ContactUs";
 
     var isAbout = currentController == "Home"
                   && currentAction == "AboutUs";
@@ -145,7 +145,7 @@
 
     // Helper functions
     Func<bool, string> Act = active =>
-        active ? " is-active" : "";
+        active ? " active" : "";
 
     Func<bool, string> Cur = active =>
         active ? "page" : "false";
@@ -278,86 +278,58 @@
                     <!-- Main links (center) -->
                     <ul class="nav-links">
 
+                        <!-- Home -->
                         <li>
                             <a asp-controller="Home"
                                asp-action="Index"
                                class="nav-item@(Act(isHome))"
                                aria-current="@Cur(isHome)">
-                                <i class="fa fa-home nav-icon" aria-hidden="true"></i>
+
+                                <i class="fa fa-home nav-icon"
+                                   aria-hidden="true"></i>
+
                                 <span>صفحه اصلی</span>
                             </a>
                         </li>
 
+                        <!-- Products -->
                         <li>
                             <a asp-controller="Product"
                                asp-action="ProductList"
                                class="nav-item@(Act(isProducts))"
                                aria-current="@Cur(isProducts)">
-                                <i class="fa fa-th-large nav-icon" aria-hidden="true"></i>
+
+                                <i class="fa fa-th-large nav-icon"
+                                   aria-hidden="true"></i>
+
                                 <span>محصولات</span>
                             </a>
                         </li>
 
-                        <!-- Support dropdown -->
-                        <li class="nav-dropdown" data-nav-dropdown>
-                            <button type="button"
-                                    class="nav-item@(Act(isSupport))"
-                                    data-nav-dropdown-toggle
-                                    aria-expanded="false"
-                                    aria-controls="supportMenu">
-                                <i class="fa fa-life-ring nav-icon" aria-hidden="true"></i>
-                                <span>پشتیبانی</span>
-                                <i class="fa fa-angle-down nav-caret" aria-hidden="true"></i>
-                            </button>
+                        <!-- Contact Us -->
+                        <li>
+                            <a asp-controller="Home"
+                               asp-action="ContactUs"
+                               class="nav-item@(Act(isContactUs))"
+                               aria-current="@Cur(isContactUs)">
 
-                            <div class="nav-dropdown-menu" id="supportMenu">
-                                <ul class="nav-dropdown-inner">
-                                    <li>
-                                        <a asp-controller="Home"
-                                           asp-action="Support"
-                                           asp-fragment="new-request"
-                                           class="nav-dropdown-item">
-                                            <span class="nav-dropdown-icon"><i class="fa fa-plus-circle" aria-hidden="true"></i></span>
-                                            <span>ثبت درخواست پشتیبانی</span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a asp-controller="Home"
-                                           asp-action="Support"
-                                           asp-fragment="track-requests"
-                                           class="nav-dropdown-item">
-                                            <span class="nav-dropdown-icon"><i class="fa fa-search" aria-hidden="true"></i></span>
-                                            <span>پیگیری درخواست‌ها</span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a asp-controller="Home"
-                                           asp-action="Support"
-                                           asp-fragment="faq"
-                                           class="nav-dropdown-item">
-                                            <span class="nav-dropdown-icon"><i class="fa fa-question-circle" aria-hidden="true"></i></span>
-                                            <span>سؤالات متداول</span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a asp-controller="Home"
-                                           asp-action="Support"
-                                           asp-fragment="contact"
-                                           class="nav-dropdown-item">
-                                            <span class="nav-dropdown-icon"><i class="fa fa-phone" aria-hidden="true"></i></span>
-                                            <span>تماس با ما</span>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
+                                <i class="fa fa-phone nav-icon"
+                                   aria-hidden="true"></i>
+
+                                <span>تماس با ما</span>
+                            </a>
                         </li>
 
+                        <!-- About Us -->
                         <li>
                             <a asp-controller="Home"
                                asp-action="AboutUs"
                                class="nav-item@(Act(isAbout))"
                                aria-current="@Cur(isAbout)">
-                                <i class="fa fa-info-circle nav-icon" aria-hidden="true"></i>
+
+                                <i class="fa fa-info-circle nav-icon"
+                                   aria-hidden="true"></i>
+
                                 <span>درباره ما</span>
                             </a>
                         </li>

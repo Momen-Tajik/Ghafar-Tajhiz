@@ -32,6 +32,19 @@ namespace Ghafar_Tajhiz.Controllers
             return View();
         }
 
+        [HttpGet]
+        public IActionResult ContactUs()
+        {
+            return View();
+        }
+
+        // Redirect old URL to the new page
+        [HttpGet]
+        public IActionResult Support()
+        {
+            return RedirectToActionPermanent(nameof(ContactUs));
+        }
+
         [ResponseCache(
             Duration = 0,
             Location = ResponseCacheLocation.None,
