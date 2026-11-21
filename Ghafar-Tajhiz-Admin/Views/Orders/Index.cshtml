@@ -3,441 +3,260 @@
 
 @{
     ViewData["Title"] = "سفارش‌ها";
+
+    var orders = Model ?? new List<BusinessLogic.BasketServices.Models.AdminOrderDto>();
+
+    /* ViewBag.Status may be an enum, a nullable enum or a string: compare by name. */
+    string selectedStatus = ViewBag.Status?.ToString() ?? "";
+    string selectedSort = ViewBag.Sort?.ToString() ?? "paiddate";
+    string search = ViewBag.Search?.ToString() ?? "";
+
+    var hasFilters = !string.IsNullOrWhiteSpace(search) || !string.IsNullOrEmpty(selectedStatus);
+
+    var statusOptions = new (BasketStatus Value, string Label)[]
+    {
+        (BasketStatus.PendingPayment, "در انتظار پرداخت"),
+        (BasketStatus.AwaitingPaymentVerification, "در انتظار بررسی پرداخت"),
+        (BasketStatus.PaymentApproved, "پرداخت تأیید شد"),
+        (BasketStatus.PaymentRejected, "پرداخت رد شد"),
+        (BasketStatus.Shipped, "ارسال شده"),
+        (BasketStatus.Cancelled, "لغو شده")
+    };
+
+    (string Css, string Label) StatusView(BasketStatus? status) => status switch
+    {
+        BasketStatus.PendingPayment => ("status-badge-warning", "در انتظار پرداخت"),
+        BasketStatus.AwaitingPaymentVerification => ("status-badge-info", "در انتظار بررسی پرداخت"),
+        BasketStatus.PaymentApproved => ("status-badge-success", "پرداخت تأیید شد"),
+        BasketStatus.PaymentRejected => ("status-badge-danger", "پرداخت رد شد"),
+        BasketStatus.Shipped => ("status-badge-primary", "ارسال شده"),
+        BasketStatus.Cancelled => ("status-badge-danger", "لغو شده"),
+        _ => ("status-badge-muted", "نامشخص")
+    };
 }
 
 <div class="page-header">
+    <div>
+        <span class="page-eyebrow">فروش</span>
+        <h1>مدیریت سفارش‌ها</h1>
+        <p>بررسی وضعیت سفارش‌های ثبت‌شده</p>
+    </div>
 
-    <h1>
-        مدیریت سفارش‌ها
-    </h1>
-
-    <p>
-        بررسی وضعیت سفارش‌های ثبت‌شده
-    </p>
-
+    <div class="page-header-meta">
+        <span class="count-badge">
+            <i class="fa fa-shopping-cart" aria-hidden="true"></i>
+            <strong>@orders.Count</strong>
+            سفارش
+        </span>
+    </div>
 </div>
 
 
-<!-- =========================================================
-     Search / Filter
-     ========================================================= -->
+@* ---------- Search / filter ---------- *@
 
-<div class="admin-card" style="margin-bottom:15px;">
+<section class="admin-card" aria-label="جستجو و فیلتر سفارش‌ها">
+    <form method="get" class="filter-bar" role="search">
 
-    <form method="get"
-          class="form-row">
+        <div class="filter-field filter-field--search">
+            <label for="orderSearch">جستجو</label>
+            <input id="orderSearch"
+                   name="search"
+                   type="text"
+                   inputmode="search"
+                   enterkeyhint="search"
+                   autocomplete="off"
+                   value="@search"
+                   class="form-input"
+                   placeholder="نام، موبایل، آدرس، محصول..." />
+        </div>
 
-        <input name="search"
-               value="@ViewBag.Search"
-               class="form-input"
-               placeholder="جستجو نام، موبایل، آدرس، محصول..." />
+        <div class="filter-field">
+            <label for="orderStatus">وضعیت</label>
+            <select id="orderStatus" name="status" class="form-select">
+                <option value="" selected="@(selectedStatus == "" ? "selected" : null)">همه وضعیت‌ها</option>
 
+                @foreach (var option in statusOptions)
+                {
+                    <option value="@option.Value"
+                            selected="@(selectedStatus == option.Value.ToString() ? "selected" : null)">
+                        @option.Label
+                    </option>
+                }
+            </select>
+        </div>
 
-        <select name="status"
-                class="form-select">
+        <div class="filter-field">
+            <label for="orderSort">مرتب‌سازی</label>
+            <select id="orderSort" name="sort" class="form-select">
+                <option value="paiddate" selected="@(selectedSort == "paiddate" ? "selected" : null)">جدیدترین</option>
+                <option value="oldest" selected="@(selectedSort == "oldest" ? "selected" : null)">قدیمی‌ترین</option>
+                <option value="status" selected="@(selectedSort == "status" ? "selected" : null)">بر اساس وضعیت</option>
+            </select>
+        </div>
 
-            <option value=""
-                    selected="@(ViewBag.Status == null ? "selected" : null)">
-                همه وضعیت‌ها
-            </option>
+        <div class="filter-actions">
+            <button type="submit" class="admin-btn admin-btn-primary">
+                <i class="fa fa-search" aria-hidden="true"></i>
+                جستجو
+            </button>
 
-
-            <option value="PendingPayment"
-                    selected="@(ViewBag.Status == BasketStatus.PendingPayment ? "selected" : null)">
-                در انتظار پرداخت
-            </option>
-
-
-            <option value="AwaitingPaymentVerification"
-                    selected="@(ViewBag.Status == BasketStatus.AwaitingPaymentVerification ? "selected" : null)">
-                در انتظار بررسی پرداخت
-            </option>
-
-
-            <option value="PaymentApproved"
-                    selected="@(ViewBag.Status == BasketStatus.PaymentApproved ? "selected" : null)">
-                پرداخت تأیید شد
-            </option>
-
-
-            <option value="PaymentRejected"
-                    selected="@(ViewBag.Status == BasketStatus.PaymentRejected ? "selected" : null)">
-                پرداخت رد شد
-            </option>
-
-
-            <option value="Shipped"
-                    selected="@(ViewBag.Status == BasketStatus.Shipped ? "selected" : null)">
-                ارسال شده
-            </option>
-
-
-            <option value="Cancelled"
-                    selected="@(ViewBag.Status == BasketStatus.Cancelled ? "selected" : null)">
-                لغو شده
-            </option>
-
-        </select>
-
-
-        <select name="sort"
-                class="form-select">
-
-            <option value="paiddate"
-                    selected="@(ViewBag.Sort == "paiddate" ? "selected" : null)">
-                جدیدترین
-            </option>
-
-
-            <option value="oldest"
-                    selected="@(ViewBag.Sort == "oldest" ? "selected" : null)">
-                قدیمی‌ترین
-            </option>
-
-
-            <option value="status"
-                    selected="@(ViewBag.Sort == "status" ? "selected" : null)">
-                بر اساس وضعیت
-            </option>
-
-        </select>
-
-
-        <button type="submit"
-                class="form-button">
-            جستجو
-        </button>
+            @if (hasFilters)
+            {
+                <a asp-action="Index" class="admin-btn admin-btn-secondary">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                    پاک کردن
+                </a>
+            }
+        </div>
 
     </form>
+</section>
 
-</div>
 
-
-<!-- =========================================================
-     Anti Forgery
-     ========================================================= -->
-
-<form id="stateForm">
-
+@* Anti-forgery token read by admin.js for the AJAX actions *@
+<form id="stateForm" class="admin-vh" aria-hidden="true">
     @Html.AntiForgeryToken()
-
 </form>
 
 
-<!-- =========================================================
-     Orders Table
-     ========================================================= -->
+@* ---------- Orders ---------- *@
 
-<div class="admin-card">
+<section class="admin-card" aria-label="فهرست سفارش‌ها">
 
-    @if (Model == null || !Model.Any())
+    @if (!orders.Any())
     {
-            <div class="empty-state">
-                سفارشی پیدا نشد.
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <i class="fa fa-shopping-cart" aria-hidden="true"></i>
             </div>
+            <strong>سفارشی پیدا نشد</strong>
+            <span>@(hasFilters ? "با فیلتر یا عبارت انتخاب‌شده سفارشی وجود ندارد." : "هنوز سفارشی ثبت نشده است.")</span>
+        </div>
     }
     else
     {
-            <div class="table-scroll">
+        <div class="table-scroll">
+            <table class="admin-table table-stack orders-table">
+                <thead>
+                    <tr>
+                        <th>نام</th>
+                        <th>شماره تماس</th>
+                        <th class="col-hide-lg">تاریخ پرداخت</th>
+                        <th>محصولات</th>
+                        <th>وضعیت</th>
+                        <th class="col-actions">عملیات</th>
+                    </tr>
+                </thead>
 
-                <table class="admin-table">
-
-                    <thead>
+                <tbody>
+                    @foreach (var item in orders)
+                    {
+                        var status = StatusView(item.Status);
+                        var hasReason = item.Status == BasketStatus.PaymentRejected
+                        && !string.IsNullOrWhiteSpace(item.PaymentRejectionReason);
 
                         <tr>
+                            <td class="cell-primary">
+                                <strong>@item.UserName</strong>
+                            </td>
 
-                            <th>
-                                نام
-                            </th>
+                            <td data-label="تماس">
+                                <span class="ltr-value">@item.MobileNumber</span>
+                            </td>
 
-
-                            <th>
-                                شماره تماس
-                            </th>
-
-
-                            <th>
-                                تاریخ پرداخت
-                            </th>
-
-
-                            <th>
-                                محصولات
-                            </th>
-
-
-                            <th>
-                                وضعیت
-                            </th>
-
-
-                            <th>
-                                عملیات
-                            </th>
-
-                        </tr>
-
-                    </thead>
-
-
-                    <tbody>
-
-                    @foreach (var item in Model)
-                    {
-                                <tr>
-
-                                    <!-- =================================================
-                                         User
-                                         ================================================= -->
-
-                                    <td>
-                                @item.UserName
-                                    </td>
-
-
-                                    <!-- =================================================
-                                         Mobile
-                                         ================================================= -->
-
-                                    <td>
-                                @item.MobileNumber
-                                    </td>
-
-
-                                    <!-- =================================================
-                                         Paid Date
-                                         ================================================= -->
-
-                                    <td>
-
+                            <td class="col-hide-lg" data-label="تاریخ پرداخت">
                                 @if (item.PaidDate.HasValue)
                                 {
-                                    @item.PaidDate.Value.ToString(
-                                                 "yyyy/MM/dd HH:mm")
+                                    <span class="ltr-value">@item.PaidDate.Value.ToString("yyyy/MM/dd HH:mm")</span>
                                 }
                                 else
                                 {
-                                                <span>
-                                                    -
-                                                </span>
+                                    <span class="muted">-</span>
                                 }
+                            </td>
 
-                                    </td>
-
-
-                                    <!-- =================================================
-                                         Products
-                                         ================================================= -->
-
-                                    <td>
-
-                                @if (item.Items != null &&
-                                   item.Items.Any())
+                            <td class="cell-wide" data-label="محصولات">
+                                @if (item.Items != null && item.Items.Any())
                                 {
-                                    @string.Join(" + ", item.Items)
+                                    <div class="order-items">
+                                        @foreach (var product in item.Items)
+                                        {
+                                            <span class="order-chip">@product</span>
+                                        }
+                                    </div>
                                 }
                                 else
                                 {
-                                                <span>
-                                                    -
-                                                </span>
+                                    <span class="muted">-</span>
                                 }
+                            </td>
 
-                                    </td>
+                            <td class="cell-wide" data-label="وضعیت">
+                                <div class="order-status">
+                                    <span class="status-badge with-dot @status.Css">@status.Label</span>
 
-
-                                    <!-- =================================================
-                                         Status
-                                         ================================================= -->
-
-                                    <td>
-
-                                @switch (item.Status)
-                                {
-                                    case BasketStatus.PendingPayment:
-
-                                                        <span class="badge badge-warning">
-                                                            در انتظار پرداخت
-                                                        </span>
-
-                                        break;
-
-
-                                    case BasketStatus.AwaitingPaymentVerification:
-
-                                                        <span class="badge badge-warning">
-                                                            در انتظار بررسی پرداخت
-                                                        </span>
-
-                                        break;
-
-
-                                    case BasketStatus.PaymentApproved:
-
-                                                        <span class="badge badge-success">
-                                                            پرداخت تأیید شد
-                                                        </span>
-
-                                        break;
-
-
-                                    case BasketStatus.PaymentRejected:
-
-                                                        <span class="badge badge-danger">
-                                                            پرداخت رد شد
-                                                        </span>
-
-                                        break;
-
-
-                                    case BasketStatus.Shipped:
-
-                                                        <span class="badge badge-success">
-                                                            ارسال شده
-                                                        </span>
-
-                                        break;
-
-
-                                    case BasketStatus.Cancelled:
-
-                                                        <span class="badge badge-danger">
-                                                            لغو شده
-                                                        </span>
-
-                                        break;
-
-
-                                    default:
-
-                                                        <span class="badge">
-                                                            نامشخص
-                                                        </span>
-
-                                        break;
-                                }
-
-                                    </td>
-
-
-                                    <!-- =================================================
-                                         Actions
-                                         ================================================= -->
-
-                                    <td>
-
-                                        <div class="action-group">
-
-                                            <!-- مشاهده جزئیات -->
-
-                                            <a asp-controller="Orders"
-                                               asp-action="Details"
-                                               asp-route-id="@item.AdminOrderId"
-                                               class="action-btn action-view"
-                                               title="مشاهده جزئیات"
-                                               aria-label="مشاهده جزئیات">
-
-                                                <i class="fa fa-eye"></i>
-
-                                            </a>
-
-
-                                            <!-- =========================================
-                                                 Approve / Reject Payment
-                                                 ========================================= -->
-
-                                    @if (item.Status ==
-                                  BasketStatus.AwaitingPaymentVerification)
+                                    @if (hasReason)
                                     {
-                                                    <!-- Approve -->
-
-                                                    <button type="button"
-                                                            onclick="ApprovePayment(@item.AdminOrderId)"
-                                                            class="action-btn action-accept"
-                                                            title="تأیید پرداخت"
-                                                            aria-label="تأیید پرداخت">
-
-                                                        <i class="fa fa-check"></i>
-
-                                                    </button>
-
-
-                                                    <!-- Reject -->
-
-                                                    <button type="button"
-                                                            onclick="RejectPayment(@item.AdminOrderId)"
-                                                            class="action-btn action-cancel"
-                                                            title="رد پرداخت"
-                                                            aria-label="رد پرداخت">
-
-                                                        <i class="fa fa-times"></i>
-
-                                                    </button>
-                                    }
-
-
-                                            <!-- =========================================
-                                                 Ship Order
-                                                 ========================================= -->
-
-                                    @if (item.Status ==
-                                  BasketStatus.PaymentApproved)
-                                    {
-                                                    <button type="button"
-                                                            onclick="ShipOrder(@item.AdminOrderId)"
-                                                            class="action-btn action-accept"
-                                                            title="ارسال سفارش"
-                                                            aria-label="ارسال سفارش">
-
-                                                        <i class="fa fa-truck"></i>
-
-                                                    </button>
-                                    }
-
+                                        <div class="reject-reason">
+                                            <strong>دلیل رد:</strong>
+                                            @item.PaymentRejectionReason
                                         </div>
+                                    }
+                                </div>
+                            </td>
 
-                                    </td>
+                            <td class="cell-actions">
+                                <div class="action-group">
 
-                                </tr>
+                                    <a asp-controller="Orders"
+                                       asp-action="Details"
+                                       asp-route-id="@item.AdminOrderId"
+                                       class="action-btn action-view"
+                                       title="مشاهده جزئیات"
+                                       aria-label="مشاهده جزئیات سفارش @item.UserName">
+                                        <i class="fa fa-eye" aria-hidden="true"></i>
+                                    </a>
 
+                                    @if (item.Status == BasketStatus.AwaitingPaymentVerification)
+                                    {
+                                        <button type="button"
+                                                data-order-action="approve"
+                                                data-order-id="@item.AdminOrderId"
+                                                class="action-btn action-approve"
+                                                title="تأیید پرداخت"
+                                                aria-label="تأیید پرداخت">
+                                            <i class="fa fa-check" aria-hidden="true"></i>
+                                        </button>
 
-                                <!-- =================================================
-                                     Rejection Reason
-                                     ================================================= -->
+                                        <button type="button"
+                                                data-order-action="reject"
+                                                data-order-id="@item.AdminOrderId"
+                                                class="action-btn action-reject"
+                                                title="رد پرداخت"
+                                                aria-label="رد پرداخت">
+                                            <i class="fa fa-times" aria-hidden="true"></i>
+                                        </button>
+                                    }
 
-                        @if (item.Status ==
-                           BasketStatus.PaymentRejected &&
-                           !string.IsNullOrWhiteSpace(
-                               item.PaymentRejectionReason))
-                        {
-                                        <tr>
+                                    @if (item.Status == BasketStatus.PaymentApproved)
+                                    {
+                                        <button type="button"
+                                                data-order-action="ship"
+                                                data-order-id="@item.AdminOrderId"
+                                                class="action-btn action-ship"
+                                                title="ارسال سفارش"
+                                                aria-label="ارسال سفارش">
+                                            <i class="fa fa-truck" aria-hidden="true"></i>
+                                        </button>
+                                    }
 
-                                            <!-- جدول ۶ ستون دارد -->
-                                            <td colspan="6">
-
-                                                <div class="alert alert-danger"
-                                                     style="margin:0;">
-
-                                                    <strong>
-                                                        دلیل رد پرداخت:
-                                                    </strong>
-
-                                        @item.PaymentRejectionReason
-
-                                                </div>
-
-                                            </td>
-
-                                        </tr>
-                        }
-
+                                </div>
+                            </td>
+                        </tr>
                     }
-
-                    </tbody>
-
-                </table>
-
-            </div>
+                </tbody>
+            </table>
+        </div>
     }
 
-</div>
+</section>

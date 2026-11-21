@@ -10,10 +10,10 @@
     </div>
 </div>
 
-<section class="admin-card quick-actions-card">
+<section class="admin-card quick-actions-card" aria-labelledby="quickActionsTitle">
     <div class="card-header">
         <div>
-            <h2>دسترسی سریع</h2>
+            <h2 id="quickActionsTitle">دسترسی سریع</h2>
             <p>کارهای پرتکرار را سریع‌تر انجام دهید.</p>
         </div>
     </div>
@@ -22,55 +22,55 @@
         <a asp-controller="Products"
            asp-action="Create"
            class="quick-action quick-action-primary">
-            <span class="quick-action-icon"><i class="fa fa-cube"></i></span>
+            <span class="quick-action-icon" aria-hidden="true"><i class="fa fa-cube"></i></span>
             <span>
                 <strong>افزودن محصول</strong>
                 <small>ایجاد یک محصول جدید</small>
             </span>
-            <i class="fa fa-angle-left quick-action-arrow"></i>
+            <i class="fa fa-angle-left quick-action-arrow" aria-hidden="true"></i>
         </a>
 
         <a asp-controller="Categories"
            asp-action="Create"
            class="quick-action">
-            <span class="quick-action-icon"><i class="fa fa-list"></i></span>
+            <span class="quick-action-icon" aria-hidden="true"><i class="fa fa-list"></i></span>
             <span>
                 <strong>افزودن دسته‌بندی</strong>
                 <small>ایجاد دسته‌بندی جدید</small>
             </span>
-            <i class="fa fa-angle-left quick-action-arrow"></i>
+            <i class="fa fa-angle-left quick-action-arrow" aria-hidden="true"></i>
         </a>
 
         <a asp-controller="Orders"
            asp-action="Index"
            class="quick-action">
-            <span class="quick-action-icon"><i class="fa fa-shopping-cart"></i></span>
+            <span class="quick-action-icon" aria-hidden="true"><i class="fa fa-shopping-cart"></i></span>
             <span>
                 <strong>مشاهده سفارش‌ها</strong>
                 <small>بررسی سفارش‌های ثبت‌شده</small>
             </span>
-            <i class="fa fa-angle-left quick-action-arrow"></i>
+            <i class="fa fa-angle-left quick-action-arrow" aria-hidden="true"></i>
         </a>
 
         <a asp-controller="AdminUser"
            asp-action="Index"
            class="quick-action">
-            <span class="quick-action-icon"><i class="fa fa-users"></i></span>
+            <span class="quick-action-icon" aria-hidden="true"><i class="fa fa-users"></i></span>
             <span>
                 <strong>مدیریت کاربران</strong>
                 <small>مشاهده و ویرایش کاربران</small>
             </span>
-            <i class="fa fa-angle-left quick-action-arrow"></i>
+            <i class="fa fa-angle-left quick-action-arrow" aria-hidden="true"></i>
         </a>
     </div>
 </section>
 
-<section class="admin-card dashboard-note-card">
-    <div class="dashboard-note-icon">
+<aside class="admin-card dashboard-note-card" aria-label="نکته">
+    <div class="dashboard-note-icon" aria-hidden="true">
         <i class="fa fa-info"></i>
     </div>
     <div>
         <h3>نکته</h3>
         <p>برای انجام عملیات حساس مانند حذف کاربر یا تأیید پرداخت، پیام تأیید نمایش داده می‌شود.</p>
     </div>
-</section>
+</aside>
