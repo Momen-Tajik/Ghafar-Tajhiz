@@ -32,5 +32,9 @@ namespace BusinessLogic.BasketServices.Models
         public DateTime? PaymentVerifiedAt { get; set; }
 
         public string? PaymentRejectionReason { get; set; }
+
+        public string? PayerCardLastFour { get; set; }
+
+        public string? BankTrackingCode { get; set; }
     }
 }

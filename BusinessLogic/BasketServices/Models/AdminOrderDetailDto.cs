@@ -31,6 +31,10 @@ namespace BusinessLogic.BasketServices.Models
 
         public string? PaymentRejectionReason { get; set; }
 
+        public string? PayerCardLastFour { get; set; }
+
+        public string? BankTrackingCode { get; set; }
+
         public List<AdminOrderDetailItemDto> Items { get; set; }
             = new();
     }

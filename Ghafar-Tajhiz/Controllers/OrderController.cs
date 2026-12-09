@@ -280,6 +280,8 @@ namespace Ghafar_Tajhiz.Controllers
                     await _basketService.Pay(
                         model.Mobile,
                         model.Address,
+                        model.PayerCardLastFour,
+                        model.BankTrackingCode,
                         model.Receipt,
                         userId.Value);
 

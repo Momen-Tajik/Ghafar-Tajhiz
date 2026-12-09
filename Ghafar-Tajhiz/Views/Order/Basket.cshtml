@@ -131,6 +131,41 @@
 
                     <h2 class="cart-summary-title">اطلاعات تحویل و پرداخت</h2>
 
+
+                    <!-- ================= PAYMENT INFORMATION ================= -->
+
+                    <div class="payment-info-box">
+
+                        <h3>اطلاعات پرداخت فروشگاه</h3>
+
+                        <div class="payment-card-number">
+
+                            <span>شماره کارت فروشگاه</span>
+
+                            <!-- شماره کارت واقعی فروشگاه را جایگزین کن -->
+                            <strong dir="ltr">0000 - 0000 - 0000 - 0000</strong>
+
+                            <small>به نام صاحب حساب فروشگاه غفار تجهیز</small>
+
+                        </div>
+
+                        <div class="payment-conditions">
+
+                            <h4>شرایط پرداخت</h4>
+
+                            <ul>
+                                <li>مبلغ سفارش را دقیقاً مطابق مبلغ نهایی پرداخت کنید.</li>
+                                <li>پرداخت باید به شماره کارت اعلام‌شده فروشگاه انجام شود.</li>
+                                <li>پس از پرداخت، تصویر رسید بانکی را بارگذاری کنید.</li>
+                                <li>چهار رقم آخر کارت پرداخت‌کننده و کد پیگیری بانکی را وارد کنید.</li>
+                                <li>سفارش پس از بررسی و تأیید پرداخت توسط فروشگاه پردازش خواهد شد.</li>
+                            </ul>
+
+                        </div>
+
+                    </div>
+
+
                     <div class="cart-field">
                         <label for="address">آدرس تحویل</label>
                         <textarea id="address"
@@ -152,6 +187,51 @@
                                dir="ltr"
                                placeholder="09xxxxxxxxx" />
                     </div>
+
+
+                    <!-- Payer Card Last Four -->
+
+                    <div class="cart-field">
+
+                        <label for="payerCardLastFour">
+                            چهار رقم آخر کارت پرداخت‌کننده
+                        </label>
+
+                        <input id="payerCardLastFour"
+                               name="PayerCardLastFour"
+                               type="text"
+                               inputmode="numeric"
+                               maxlength="4"
+                               minlength="4"
+                               pattern="[0-9]{4}"
+                               required
+                               dir="ltr"
+                               placeholder="مثلاً 1234" />
+
+                    </div>
+
+
+                    <!-- Bank Tracking Code -->
+
+                    <div class="cart-field">
+
+                        <label for="bankTrackingCode">
+                            کد پیگیری بانکی
+                        </label>
+
+                        <input id="bankTrackingCode"
+                               name="BankTrackingCode"
+                               type="text"
+                               inputmode="numeric"
+                               maxlength="100"
+                               minlength="4"
+                               pattern="[0-9]{4,100}"
+                               required
+                               dir="ltr"
+                               placeholder="کد پیگیری درج‌شده در رسید" />
+
+                    </div>
+
 
                     <div class="cart-field">
                         <label for="receipt">رسید پرداخت</label>

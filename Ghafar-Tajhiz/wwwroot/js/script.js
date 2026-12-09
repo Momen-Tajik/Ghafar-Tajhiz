@@ -1280,6 +1280,7 @@ function initializeBasketRows() {
    CHECKOUT
 ========================================================= */
 
+
 function validateCheckOutForm() {
 
     const addressElement =
@@ -1288,44 +1289,76 @@ function validateCheckOutForm() {
     const mobileElement =
         document.getElementById("mobile");
 
+    const cardElement =
+        document.getElementById("payerCardLastFour");
+
+    const trackingElement =
+        document.getElementById("bankTrackingCode");
+
     const receiptElement =
         document.getElementById("receipt");
 
-    if (!addressElement || !mobileElement || !receiptElement) {
+    if (
+        !addressElement ||
+        !mobileElement ||
+        !cardElement ||
+        !trackingElement ||
+        !receiptElement
+    ) {
         return false;
     }
 
-    const address =
-        addressElement.value.trim();
+    const address = addressElement.value.trim();
 
-    const mobile =
-        mobileElement.value.trim();
+    const mobile = mobileElement.value.trim();
 
-    const receipt =
-        receiptElement.files[0];
+    const cardLastFour = cardElement.value.trim();
 
-    const mobileRegex =
-        /^09\d{9}$/;
+    const trackingCode = trackingElement.value.trim();
+
+    const receipt = receiptElement.files[0];
 
     // Address
-    if (!address) {
-        showFailAlert("خطا", "لطفاً آدرس را وارد کنید.");
-        return false;
-    }
+    if (!address || address.length < 10 || address.length > 500) {
 
-    if (address.length < 10) {
-        showFailAlert("خطا", "آدرس وارد شده خیلی کوتاه است.");
-        return false;
-    }
+        showFailAlert(
+            "خطا",
+            "آدرس باید بین ۱۰ تا ۵۰۰ کاراکتر باشد."
+        );
 
-    if (address.length > 500) {
-        showFailAlert("خطا", "آدرس نمی‌تواند بیشتر از ۵۰۰ کاراکتر باشد.");
         return false;
     }
 
     // Mobile
-    if (!mobileRegex.test(mobile)) {
-        showFailAlert("خطا", "شماره موبایل وارد شده معتبر نیست.");
+    if (!/^09[0-9]{9}$/.test(mobile)) {
+
+        showFailAlert(
+            "خطا",
+            "شماره موبایل وارد شده معتبر نیست."
+        );
+
+        return false;
+    }
+
+    // Card Last Four
+    if (!/^[0-9]{4}$/.test(cardLastFour)) {
+
+        showFailAlert(
+            "خطا",
+            "چهار رقم آخر کارت باید دقیقاً ۴ رقم باشد."
+        );
+
+        return false;
+    }
+
+    // Tracking Code
+    if (!/^[0-9]{4,100}$/.test(trackingCode)) {
+
+        showFailAlert(
+            "خطا",
+            "کد پیگیری بانکی باید حداقل ۴ رقم باشد."
+        );
+
         return false;
     }
 
@@ -1335,7 +1368,10 @@ function validateCheckOutForm() {
 
     if (!fileValidation.valid) {
 
-        showFailAlert("خطا", fileValidation.message);
+        showFailAlert(
+            "خطا",
+            fileValidation.message
+        );
 
         receiptElement.value = "";
 

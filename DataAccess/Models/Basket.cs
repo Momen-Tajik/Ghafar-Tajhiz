@@ -1,4 +1,5 @@
-﻿using DataAccess.Enums;
+﻿
+using DataAccess.Enums;
 using System.ComponentModel.DataAnnotations;
 
 namespace DataAccess.Models
@@ -34,6 +35,14 @@ namespace DataAccess.Models
 
         [StringLength(500)]
         public string? PaymentRejectionReason { get; set; }
+
+        // New Payment Information
+
+        [StringLength(4, MinimumLength = 4)]
+        public string? PayerCardLastFour { get; set; }
+
+        [StringLength(100)]
+        public string? BankTrackingCode { get; set; }
 
         // ================================
 

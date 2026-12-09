@@ -2711,6 +2711,208 @@ summary:focus-visible {
         color: #fff;
     }
 
+
+
+
+/* ================= PAYMENT INFORMATION ================= */
+
+.payment-info-box {
+    width: 100%;
+    min-width: 0;
+    padding: 18px;
+    margin: 20px 0;
+    background: #faf8fe;
+    border: 1px solid #ece8f3;
+    border-radius: 16px;
+}
+
+    .payment-info-box h3 {
+        margin: 0 0 16px;
+        color: #2b2340;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+.payment-card-number {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 16px;
+    background: #2b2340;
+    border-radius: 12px;
+    color: #fff;
+    text-align: center;
+    overflow: hidden;
+}
+
+    .payment-card-number strong {
+        max-width: 100%;
+        color: #ffb09d;
+        font-size: clamp(14px, 3.5vw, 19px);
+        letter-spacing: clamp(1px, 0.5vw, 2px);
+        direction: ltr;
+        overflow-wrap: anywhere;
+    }
+
+    .payment-card-number small {
+        color: #ddd6ea;
+        font-size: 12px;
+    }
+
+.payment-conditions {
+    margin-top: 18px;
+}
+
+    .payment-conditions h4 {
+        margin: 0 0 10px;
+        color: #2b2340;
+        font-size: 14px;
+    }
+
+    .payment-conditions ul {
+        padding-right: 20px;
+        margin: 0;
+    }
+
+    .payment-conditions li {
+        margin-bottom: 7px;
+        color: #5f5976;
+        font-size: 12px;
+        line-height: 2;
+        overflow-wrap: anywhere;
+    }
+
+
+/* ================= RESUBMIT RECEIPT ================= */
+
+.resubmit-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: end;
+    width: 100%;
+    margin: 0;
+}
+
+.resubmit-inputs {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    width: 100%;
+}
+
+.resubmit-payment-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    min-width: 0;
+}
+
+.resubmit-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+    .resubmit-field label {
+        color: #2b2340;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .resubmit-field input {
+        width: 100%;
+        min-width: 0;
+        min-height: 46px;
+        padding: 10px 13px;
+        border: 1.5px solid #ddd6ea;
+        border-radius: 12px;
+        background: #fff;
+        color: #2b2340;
+        font-family: inherit;
+        font-size: 13px;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .resubmit-field input:focus {
+            border-color: #ff6b4a;
+            box-shadow: 0 0 0 3px rgba(255, 107, 74, 0.12);
+        }
+
+
+/* ================= TABLET ================= */
+
+@media (max-width: 767px) {
+
+    .resubmit-form {
+        grid-template-columns: minmax(0, 1fr);
+        align-items: stretch;
+    }
+
+    .resubmit-btn {
+        width: 100%;
+    }
+}
+
+
+/* ================= MOBILE ================= */
+
+@media (max-width: 600px) {
+
+    .payment-info-box {
+        padding: 14px;
+        margin: 16px 0;
+        border-radius: 14px;
+    }
+
+        .payment-info-box h3 {
+            font-size: 15px;
+        }
+
+    .payment-card-number {
+        padding: 14px 10px;
+    }
+
+        .payment-card-number strong {
+            font-size: clamp(14px, 4vw, 17px);
+            letter-spacing: 1px;
+        }
+
+    .resubmit-payment-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .resubmit-field input {
+        min-height: 48px;
+    }
+
+    .resubmit-btn {
+        min-height: 48px;
+    }
+}
+
+
+/* ================= SMALL MOBILE ================= */
+
+@media (max-width: 380px) {
+
+    .payment-info-box {
+        padding: 12px;
+    }
+
+    .payment-card-number strong {
+        font-size: 14px;
+        letter-spacing: 0.5px;
+    }
+
+    .resubmit-payment-fields {
+        gap: 10px;
+    }
+}
 /* ---------- Checkout box ---------- */
 .cart-summary {
     padding: 22px;

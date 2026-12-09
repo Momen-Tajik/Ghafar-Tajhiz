@@ -48,25 +48,28 @@ namespace Ghafar_Tajhiz.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ResubmitReceipt(ResubmitReceiptDto model)
+        public async Task<IActionResult> ResubmitReceipt(
+     ResubmitReceiptDto model)
         {
             if (!ModelState.IsValid)
             {
+                TempData["Error"] =
+                    "اطلاعات واردشده معتبر نیست. لطفاً اطلاعات پرداخت و رسید را بررسی کنید.";
+
                 return RedirectToAction(nameof(Index));
             }
-
 
             var user = await _userManager.GetUserAsync(User);
 
             if (user == null)
                 return Challenge();
 
-
             var result = await _profileService.ResubmitReceipt(
                 user.Id,
                 model.BasketId,
+                model.PayerCardLastFour,
+                model.BankTrackingCode,
                 model.Receipt!);
-
 
             if (!result)
             {
@@ -76,10 +79,8 @@ namespace Ghafar_Tajhiz.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-
             TempData["Success"] =
                 "رسید جدید با موفقیت ارسال شد و در انتظار بررسی است.";
-
 
             return RedirectToAction(nameof(Index));
         }
