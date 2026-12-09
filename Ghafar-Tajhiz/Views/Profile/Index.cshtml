@@ -584,40 +584,87 @@
                                                    name="BasketId"
                                                    value="@order.BasketId" />
 
+                                            <div class="resubmit-inputs">
 
-                                            <div class="receipt-upload-group">
+                                                <!-- Payment Information -->
+                                                <div class="resubmit-payment-fields">
 
-                                                <label class="receipt-file-label"
-                                                       for="receipt-@order.BasketId">
+                                                    <div class="resubmit-field">
 
-                                                    <span class="receipt-file-icon">
-                                                        <i class="fa fa-upload"></i>
-                                                    </span>
+                                                        <label for="payer-card-@order.BasketId">
+                                                            چهار رقم آخر کارت پرداخت‌کننده
+                                                        </label>
 
-                                                    <span class="receipt-file-text">
+                                                        <input id="payer-card-@order.BasketId"
+                                                               type="text"
+                                                               name="PayerCardLastFour"
+                                                               inputmode="numeric"
+                                                               maxlength="4"
+                                                               minlength="4"
+                                                               pattern="[0-9]{4}"
+                                                               autocomplete="off"
+                                                               dir="ltr"
+                                                               placeholder="مثلاً 1234"
+                                                               required />
 
-                                                        <strong>
-                                                            انتخاب رسید جدید
-                                                        </strong>
+                                                    </div>
 
-                                                        <small>
-                                                            JPG، JPEG، PNG یا WEBP
-                                                            — حداکثر ۵ مگابایت
-                                                        </small>
+                                                    <div class="resubmit-field">
 
-                                                    </span>
+                                                        <label for="tracking-code-@order.BasketId">
+                                                            کد پیگیری بانکی
+                                                        </label>
 
-                                                </label>
+                                                        <input id="tracking-code-@order.BasketId"
+                                                               type="text"
+                                                               name="BankTrackingCode"
+                                                               inputmode="numeric"
+                                                               maxlength="100"
+                                                               minlength="4"
+                                                               pattern="[0-9]{4,100}"
+                                                               autocomplete="off"
+                                                               dir="ltr"
+                                                               placeholder="کد پیگیری تراکنش جدید"
+                                                               required />
 
+                                                    </div>
 
-                                                <input id="receipt-@order.BasketId"
-                                                       type="file"
-                                                       name="Receipt"
-                                                       accept=".jpg,.jpeg,.png,.webp"
-                                                       required />
+                                                </div>
+
+                                                <!-- Receipt Upload -->
+                                                <div class="receipt-upload-group">
+
+                                                    <label class="receipt-file-label"
+                                                           for="receipt-@order.BasketId">
+
+                                                        <span class="receipt-file-icon">
+                                                            <i class="fa fa-upload"></i>
+                                                        </span>
+
+                                                        <span class="receipt-file-text">
+
+                                                            <strong>
+                                                                انتخاب رسید جدید
+                                                            </strong>
+
+                                                            <small>
+                                                                JPG، JPEG، PNG یا WEBP
+                                                                — حداکثر ۵ مگابایت
+                                                            </small>
+
+                                                        </span>
+
+                                                    </label>
+
+                                                    <input id="receipt-@order.BasketId"
+                                                           type="file"
+                                                           name="Receipt"
+                                                           accept=".jpg,.jpeg,.png,.webp"
+                                                           required />
+
+                                                </div>
 
                                             </div>
-
 
                                             <button type="submit"
                                                     class="resubmit-btn">

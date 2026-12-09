@@ -185,7 +185,7 @@
                         <span class="home-feature-icon"><i class="fa fa-handshake-o" aria-hidden="true"></i></span>
                         خرید مطمئن
                     </li>
-                    
+
                 </ul>
             </div>
 
@@ -290,6 +290,8 @@
                 var $progress = $category.find(".carousel-progress");
                 var bar = $progress.find(".carousel-progress-bar")[0];
                 var hovering = false;
+                var engaged = false;
+                var engageTimer = null;
 
                 function getOwl() {
                     return $carousel.data("owlCarousel");
@@ -309,7 +311,7 @@
 
                 function applyPause() {
                     if (!bar) return;
-                    bar.classList.toggle("is-paused", hovering || document.hidden);
+                    bar.classList.toggle("is-paused", hovering || engaged || document.hidden);
                 }
 
                 function startProgress() {
@@ -357,6 +359,19 @@
                     }
 
                     startProgress();
+                });
+
+                // لمس/کلیک روی دکمه‌های کارت (+ / − / افزودن): چند ثانیه اسلاید خودکار را نگه دار
+                $category.on("click", ".card-actions", function () {
+                    engaged = true;
+                    applyPause();
+
+                    clearTimeout(engageTimer);
+
+                    engageTimer = setTimeout(function () {
+                        engaged = false;
+                        applyPause();
+                    }, 10000);
                 });
 
                 if (canHover) {

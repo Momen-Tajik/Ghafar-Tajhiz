@@ -69,14 +69,13 @@ namespace BusinessLogic.ProfileServices
             };
         }
 
-        public async Task<bool> ResubmitReceipt(
-    int userId,
-    int basketId,
-    IFormFile receipt)
+        public async Task<bool> ResubmitReceipt(int userId, int basketId, string payerCardLastFour, string bankTrackingCode, IFormFile receipt)
         {
             return await _basketService.ResubmitReceipt(
                 basketId,
                 userId,
+                payerCardLastFour,
+                bankTrackingCode,
                 receipt);
         }
     }

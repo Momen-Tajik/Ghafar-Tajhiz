@@ -4,241 +4,263 @@
 @{
     ViewData["Title"] = "سبد خرید";
 
-    var totalPrice = Model.Sum(item =>
-        item.Qty * item.UnitPrice);
+    var totalPrice = Model.Sum(item => item.Qty * item.UnitPrice);
+    var totalQty = Model.Sum(item => item.Qty);
 }
 
-<div class="cart-container">
+<div class="cart-page">
 
-    <h1 class="cart-header">
-        سبد خرید شما
-    </h1>
-
+    <header class="cart-page-header">
+        <h1>سبد خرید شما</h1>
+        @if (Model.Any())
+        {
+            <p><span id="cartTotalQty">@totalQty</span> کالا در سبد شما است</p>
+        }
+    </header>
 
     @if (!Model.Any())
     {
         <div class="empty-cart">
-
-            <p>
-                سبد خرید شما خالی است
-            </p>
-
+            <p>سبد خرید شما خالی است</p>
             <a asp-controller="Product"
                asp-action="ProductList"
-               class="btnProduct">
-                ادامه خرید
+               class="btnProduct empty-cart-btn">
+                مشاهده محصولات
             </a>
-
         </div>
     }
     else
     {
-        <!-- =====================================================
-             Cart Items
-             ===================================================== -->
+        <div class="cart-layout">
 
-        <table class="cart-table">
+            <!-- ================= Items ================= -->
+            <section class="cart-items" aria-label="کالاهای سبد خرید">
 
-            <thead>
+                <ul class="cart-list">
+                    @foreach (var item in Model)
+                    {
+                        var itemTotal = item.Qty * item.UnitPrice;
+                        var stock = item.Product?.StockQuantity ?? 0;
 
-                <tr>
-                    <th>محصول</th>
-                    <th>قیمت واحد</th>
-                    <th>تعداد</th>
-                    <th>جمع</th>
-                    <th>حذف</th>
-                </tr>
+                        <li class="cart-row"
+                            id="Basket_@item.BasketItemId"
+                            data-unit-price="@((long)item.UnitPrice)"
+                            data-max="@stock">
 
-            </thead>
-
-
-            <tbody>
-
-                @foreach (var item in Model)
-                {
-                    var itemTotal =
-                    item.Qty * item.UnitPrice;
-
-                    <tr id="Basket_@item.BasketItemId">
-
-                        <td>
-
-                            <div style="display:flex;align-items:center;">
-
-                                @if (!string.IsNullOrWhiteSpace(
-                               item.Product?.ImageUrl))
+                            <div class="cart-row-product">
+                                @if (!string.IsNullOrWhiteSpace(item.Product?.ImageUrl))
                                 {
                                     <img src="/api/FileUpload/GetFile?filename=@Uri.EscapeDataString(item.Product.ImageUrl)"
                                          alt="@item.Product.ProductName"
                                          class="cart-item-image"
                                          loading="lazy" />
                                 }
+                                else
+                                {
+                                    <span class="cart-item-image cart-item-image--empty" aria-hidden="true">
+                                        <i class="fa-regular fa-image"></i>
+                                    </span>
+                                }
 
-                                <span style="margin-right:15px;">
-                                    @item.Product?.ProductName
-                                </span>
-
+                                <h2 class="cart-row-name">@item.Product?.ProductName</h2>
                             </div>
 
-                        </td>
+                            <dl class="cart-row-figures">
+                                <div class="cart-figure">
+                                    <dt>قیمت واحد</dt>
+                                    <dd><span class="unit-price">@item.UnitPrice.ToString("N0")</span> تومان</dd>
+                                </div>
 
+                                <div class="cart-figure">
+                                    <dt>تعداد</dt>
+                                    <dd>
+                                        <div class="qty-stepper" role="group" aria-label="تعداد @item.Product?.ProductName">
+                                            <button type="button"
+                                                    class="quantity-btn qty-minus"
+                                                    onclick="ChangeBasketQty(@item.BasketItemId, -1)"
+                                                    aria-label="کاهش تعداد">
+                                                <i class="fa fa-minus" aria-hidden="true"></i>
+                                            </button>
 
-                        <td>
-                            @item.UnitPrice.ToString("N0")
-                            تومان
-                        </td>
+                                            <output class="qty-value" aria-live="polite">@item.Qty</output>
 
+                                            <button type="button"
+                                                    class="quantity-btn qty-plus"
+                                                    onclick="ChangeBasketQty(@item.BasketItemId, 1)"
+                                                    aria-label="افزایش تعداد"
+                                            @(item.Qty >= stock ? "disabled" : "")>
+                                                <i class="fa fa-plus" aria-hidden="true"></i>
+                                            </button>
+                                        </div>
+                                    </dd>
+                                </div>
 
-                        <td>
-
-                            <div class="quantity-control">
-                                @item.Qty
-                            </div>
-
-                        </td>
-
-
-                        <td>
-
-                            <strong>
-                                @itemTotal.ToString("N0")
-                                تومان
-                            </strong>
-
-                        </td>
-
-
-                        <td>
+                                <div class="cart-figure cart-figure--total">
+                                    <dt>جمع</dt>
+                                    <dd><span class="row-total">@itemTotal.ToString("N0")</span> تومان</dd>
+                                </div>
+                            </dl>
 
                             <button type="button"
                                     onclick="RemoveBasketItem(@item.BasketItemId)"
-                                    class="remove-btn">
-                                حذف
+                                    class="remove-btn"
+                                    aria-label="حذف @item.Product?.ProductName از سبد خرید">
+                                <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+                                <span>حذف</span>
                             </button>
 
-                        </td>
+                        </li>
+                    }
+                </ul>
 
-                    </tr>
-                }
+            </section>
 
-            </tbody>
+            <!-- ================= Checkout ================= -->
+            <aside class="cart-checkout">
 
-        </table>
+                <form asp-action="Pay"
+                      asp-controller="Order"
+                      method="post"
+                      enctype="multipart/form-data"
+                      id="payForm"
+                      class="cart-summary">
 
+                    @Html.AntiForgeryToken()
 
-        <!-- =====================================================
-             Checkout / Payment
-             ===================================================== -->
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
-        <form asp-action="Pay"
-              asp-controller="Order"
-              method="post"
-              enctype="multipart/form-data"
-              id="payForm">
-
-            @Html.AntiForgeryToken()
-
-
-            <div asp-validation-summary="ModelOnly"
-                 class="text-danger mb-3">
-            </div>
+                    <h2 class="cart-summary-title">اطلاعات تحویل و پرداخت</h2>
 
 
-            <div class="cart-summary">
+                    <!-- ================= PAYMENT INFORMATION ================= -->
+
+                    <div class="payment-info-box">
+
+                        <h3>اطلاعات پرداخت فروشگاه</h3>
+
+                        <div class="payment-card-number">
+
+                            <span>شماره کارت فروشگاه</span>
+
+                            <!-- شماره کارت واقعی فروشگاه را جایگزین کن -->
+                            <strong dir="ltr">0000 - 0000 - 0000 - 0000</strong>
+
+                            <small>به نام صاحب حساب فروشگاه غفار تجهیز</small>
+
+                        </div>
+
+                        <div class="payment-conditions">
+
+                            <h4>شرایط پرداخت</h4>
+
+                            <ul>
+                                <li>مبلغ سفارش را دقیقاً مطابق مبلغ نهایی پرداخت کنید.</li>
+                                <li>پرداخت باید به شماره کارت اعلام‌شده فروشگاه انجام شود.</li>
+                                <li>پس از پرداخت، تصویر رسید بانکی را بارگذاری کنید.</li>
+                                <li>چهار رقم آخر کارت پرداخت‌کننده و کد پیگیری بانکی را وارد کنید.</li>
+                                <li>سفارش پس از بررسی و تأیید پرداخت توسط فروشگاه پردازش خواهد شد.</li>
+                            </ul>
+
+                        </div>
+
+                    </div>
 
 
-                <!-- Address -->
+                    <div class="cart-field">
+                        <label for="address">آدرس تحویل</label>
+                        <textarea id="address"
+                                  name="Address"
+                                  required
+                                  rows="4"
+                                  placeholder="آدرس کامل خود را وارد کنید..."></textarea>
+                    </div>
 
-                <div class="summary-row">
-
-                    <label for="address">
-                        آدرس تحویل
-                    </label>
-
-                    <textarea id="address"
-                              name="Address"
-                              required
-                              style="width:100%;direction:rtl;height:100px"
-                              class="text-opacity-100"
-                              placeholder="آدرس کامل خود را وارد کنید..."></textarea>
-
-                </div>
-
-
-                <!-- Mobile -->
-
-                <div class="summary-row">
-
-                    <label for="mobile">
-                        شماره موبایل
-                    </label>
-
-                    <input id="mobile"
-                           name="Mobile"
-                           required
-                           style="width:100%;height:50px"
-                           type="text"
-                           inputmode="numeric"
-                           maxlength="11"
-                           placeholder="09xxxxxxxxx" />
-
-                </div>
+                    <div class="cart-field">
+                        <label for="mobile">شماره موبایل</label>
+                        <input id="mobile"
+                               name="Mobile"
+                               required
+                               type="tel"
+                               inputmode="numeric"
+                               maxlength="11"
+                               autocomplete="tel"
+                               dir="ltr"
+                               placeholder="09xxxxxxxxx" />
+                    </div>
 
 
-                <!-- Receipt -->
+                    <!-- Payer Card Last Four -->
 
-                <div class="summary-row">
+                    <div class="cart-field">
 
-                    <label for="receipt">
-                        رسید پرداخت
-                    </label>
+                        <label for="payerCardLastFour">
+                            چهار رقم آخر کارت پرداخت‌کننده
+                        </label>
 
-                    <input id="receipt"
-                           name="Receipt"
-                           type="file"
-                           class="form-control"
-                           accept=".jpg,.jpeg,.png,.webp"
-                           required />
+                        <input id="payerCardLastFour"
+                               name="PayerCardLastFour"
+                               type="text"
+                               inputmode="numeric"
+                               maxlength="4"
+                               minlength="4"
+                               pattern="[0-9]{4}"
+                               required
+                               dir="ltr"
+                               placeholder="مثلاً 1234" />
 
-                    <small class="text-muted">
-                        تصویر رسید پرداخت را آپلود کنید.
-                        فرمت‌های مجاز:
-                        JPG، JPEG، PNG، WEBP
-                        - حداکثر 5 مگابایت
-                    </small>
-
-                </div>
+                    </div>
 
 
-                <!-- Total -->
+                    <!-- Bank Tracking Code -->
 
-                <div class="summary-row">
+                    <div class="cart-field">
 
-                    <span>
-                        مبلغ نهایی:
-                    </span>
+                        <label for="bankTrackingCode">
+                            کد پیگیری بانکی
+                        </label>
 
-                    <span>
-                        @totalPrice.ToString("N0")
-                        <strong>تومان</strong>
-                    </span>
+                        <input id="bankTrackingCode"
+                               name="BankTrackingCode"
+                               type="text"
+                               inputmode="numeric"
+                               maxlength="100"
+                               minlength="4"
+                               pattern="[0-9]{4,100}"
+                               required
+                               dir="ltr"
+                               placeholder="کد پیگیری درج‌شده در رسید" />
 
-                </div>
+                    </div>
 
 
-                <!-- Submit -->
+                    <div class="cart-field">
+                        <label for="receipt">رسید پرداخت</label>
+                        <input id="receipt"
+                               name="Receipt"
+                               type="file"
+                               accept=".jpg,.jpeg,.png,.webp"
+                               required />
+                        <small>
+                            فرمت‌های مجاز: JPG، JPEG، PNG، WEBP — حداکثر ۵ مگابایت
+                        </small>
+                    </div>
 
-                <button type="submit"
-                        class="checkout-btn"
-                        onclick="return validateCheckOutForm()">
+                    <div class="cart-total">
+                        <span>مبلغ نهایی</span>
+                        <strong><span id="cartGrandTotal">@totalPrice.ToString("N0")</span> <small>تومان</small></strong>
+                    </div>
 
-                    ارسال رسید و ثبت سفارش
+                    <button type="submit"
+                            class="checkout-btn"
+                            onclick="return validateCheckOutForm()">
+                        ارسال رسید و ثبت سفارش
+                    </button>
 
-                </button>
+                </form>
 
-            </div>
+            </aside>
 
-        </form>
+        </div>
     }
 
 </div>

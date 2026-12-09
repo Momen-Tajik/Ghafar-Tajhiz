@@ -7,82 +7,66 @@
 
 <div class="page-header product-page-header">
 
-    <div>
-        <div class="page-title-row">
+    <div class="page-title-row">
+        <div class="page-icon" aria-hidden="true">
+            <i class="fa fa-cubes"></i>
+        </div>
 
-            <div class="page-icon">
-                <i class="fa fa-cubes"></i>
-            </div>
-
-            <div>
-                <h1>مدیریت محصولات</h1>
-
-                <p>
-                    مدیریت، ویرایش و مشاهده محصولات فروشگاه
-                </p>
-            </div>
-
+        <div>
+            <h1>مدیریت محصولات</h1>
+            <p>مدیریت، ویرایش و مشاهده محصولات فروشگاه</p>
         </div>
     </div>
 
-    <a asp-action="Create"
-       class="form-button primary product-add-button">
-
-        <i class="fa fa-plus"></i>
-
+    <a asp-action="Create" class="form-button primary product-add-button">
+        <i class="fa fa-plus" aria-hidden="true"></i>
         افزودن محصول
-
     </a>
 
 </div>
 
 
-<div class="admin-card product-list-card">
+<section class="admin-card product-list-card" data-filter-scope aria-label="فهرست محصولات">
 
     <div class="product-toolbar">
 
         <div class="product-toolbar-info">
-
             <span class="product-count">
-                <strong>@products.Count</strong>
+                <strong data-filter-count>@products.Count</strong>
                 محصول
             </span>
 
             @if (products.Any())
             {
-                <span class="product-toolbar-separator"></span>
-
-                <span class="product-toolbar-hint">
-                    برای پیدا کردن سریع محصول جستجو کنید
-                </span>
+                <span class="product-toolbar-separator" aria-hidden="true"></span>
+                <span class="product-toolbar-hint">برای پیدا کردن سریع محصول جستجو کنید</span>
             }
-
         </div>
-
 
         @if (products.Any())
         {
             <div class="product-search">
-
-                <i class="fa fa-search"></i>
+                <i class="fa fa-search" aria-hidden="true"></i>
 
                 <input type="search"
-                       id="productSearch"
                        class="product-search-input"
                        placeholder="جستجوی محصول..."
-                       autocomplete="off" />
+                       aria-label="جستجوی محصول"
+                       autocomplete="off"
+                       enterkeyhint="search"
+                       data-filter-input />
 
                 <button type="button"
-                        id="clearProductSearch"
                         class="product-search-clear"
+                        data-filter-clear
+                        tabindex="-1"
                         title="پاک کردن جستجو"
                         aria-label="پاک کردن جستجو">
-
-                    <i class="fa fa-times"></i>
-
+                    <i class="fa fa-times" aria-hidden="true"></i>
                 </button>
-
             </div>
+
+            <span class="admin-vh" role="status" aria-live="polite" data-filter-status></span>
         }
 
     </div>
@@ -91,408 +75,195 @@
     @if (!products.Any())
     {
         <div class="product-empty-state">
-
-            <div class="product-empty-icon">
+            <div class="product-empty-icon" aria-hidden="true">
                 <i class="fa fa-cubes"></i>
             </div>
 
-            <h3>
-                هنوز محصولی ثبت نشده است
-            </h3>
+            <h3>هنوز محصولی ثبت نشده است</h3>
+            <p>برای شروع، اولین محصول فروشگاه را اضافه کنید.</p>
 
-            <p>
-                برای شروع، اولین محصول فروشگاه را اضافه کنید.
-            </p>
-
-            <a asp-action="Create"
-               class="form-button primary">
-
-                <i class="fa fa-plus"></i>
+            <a asp-action="Create" class="form-button primary">
+                <i class="fa fa-plus" aria-hidden="true"></i>
                 افزودن اولین محصول
-
             </a>
-
         </div>
     }
     else
     {
         <div class="table-scroll">
-
-            <table class="admin-table products-table">
+            <table class="admin-table table-stack products-table">
 
                 <thead>
-
                     <tr>
-
-                        <th class="product-col-main">
-                            محصول
-                        </th>
-
-                        <th>
-                            قیمت
-                        </th>
-
-                        <th>
-                            موجودی
-                        </th>
-
-                        <th>
-                            وضعیت
-                        </th>
-
-                        <th>
-                            دسته‌بندی
-                        </th>
-
-                        <th>
-                            تاریخ ایجاد
-                        </th>
-
-                        <th class="product-actions-column">
-                            عملیات
-                        </th>
-
+                        <th class="product-col-main">محصول</th>
+                        <th>قیمت</th>
+                        <th>موجودی</th>
+                        <th>وضعیت</th>
+                        <th class="col-hide-md">دسته‌بندی</th>
+                        <th class="col-hide-lg">تاریخ ایجاد</th>
+                        <th class="product-actions-column">عملیات</th>
                     </tr>
-
                 </thead>
 
-
-                <tbody id="productsTableBody">
-
+                <tbody>
                     @foreach (var item in products)
                     {
-                        var description =
-                            item.ProductDescription?.Trim() ?? "";
+                        var description = item.ProductDescription?.Trim() ?? "";
 
-                        var shortDescription =
-                            description.Length > 65
-                                ? description[..65] + "..."
-                                : description;
+                        var shortDescription = description.Length > 65
+                        ? description[..65] + "..."
+                        : description;
 
-                        var categoryName =
-                            item.Category?.CategoryName ?? "بدون دسته‌بندی";
+                        var categoryName = item.Category?.CategoryName ?? "بدون دسته‌بندی";
 
-                        var stockClass =
-                            item.StockQuantity <= 0
-                                ? "stock-danger"
-                                : item.StockQuantity <= 5
-                                    ? "stock-warning"
-                                    : "stock-good";
+                        var stockClass = item.StockQuantity <= 0
+                        ? "stock-danger"
+                        : item.StockQuantity <= 5
+                        ? "stock-warning"
+                        : "stock-good";
 
-                        <tr class="product-row"
+                        <tr data-filter-row
                             data-search="@($"{item.ProductName} {categoryName} {item.ProductDescription}")">
 
-                            <td>
-
+                            <td class="cell-primary">
                                 <div class="product-table-info">
 
                                     @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
                                     {
                                         <img class="product-list-image"
                                              src="/api/FileUpload/GetFile?fileName=@Uri.EscapeDataString(item.ImageUrl)"
-                                             alt="@item.ProductName"
-                                             loading="lazy" />
+                                             alt=""
+                                             width="56"
+                                             height="56"
+                                             loading="lazy"
+                                             decoding="async" />
                                     }
                                     else
                                     {
-                                        <div class="product-list-image product-list-image-empty">
-
+                                        <div class="product-list-image product-list-image-empty" aria-hidden="true">
                                             <i class="fa fa-picture-o"></i>
-
                                         </div>
                                     }
 
-
                                     <div class="product-table-content">
-
-                                        <strong class="product-name">
-                                            @item.ProductName
-                                        </strong>
+                                        <strong class="product-name" title="@item.ProductName">@item.ProductName</strong>
 
                                         @if (!string.IsNullOrWhiteSpace(shortDescription))
                                         {
-                                            <span class="product-description">
-                                                @shortDescription
-                                            </span>
+                                            <span class="product-description">@shortDescription</span>
                                         }
                                         else
                                         {
-                                            <span class="product-description muted">
-                                                بدون توضیحات
-                                            </span>
+                                            <span class="product-description muted">بدون توضیحات</span>
                                         }
-
                                     </div>
 
                                 </div>
-
                             </td>
 
-
-                            <td>
-
+                            <td data-label="قیمت">
                                 <div class="product-price">
-
-                                    <strong>
-                                        @item.Price.ToString("N0")
-                                    </strong>
-
-                                    <span>
-                                        تومان
-                                    </span>
-
+                                    <strong>@item.Price.ToString("N0")</strong>
+                                    <span>تومان</span>
                                 </div>
-
                             </td>
 
-
-                            <td>
-
+                            <td data-label="موجودی">
                                 <span class="stock-badge @stockClass">
-
                                     @if (item.StockQuantity <= 0)
                                     {
-                                        <i class="fa fa-times-circle"></i>
+                                        <i class="fa fa-times-circle" aria-hidden="true"></i>
                                         <span>ناموجود</span>
                                     }
                                     else if (item.StockQuantity <= 5)
                                     {
-                                        <i class="fa fa-exclamation-circle"></i>
+                                        <i class="fa fa-exclamation-circle" aria-hidden="true"></i>
                                         <span>@item.StockQuantity</span>
                                     }
                                     else
                                     {
-                                        <i class="fa fa-check-circle"></i>
+                                        <i class="fa fa-check-circle" aria-hidden="true"></i>
                                         <span>@item.StockQuantity</span>
                                     }
-
                                 </span>
-
                             </td>
 
-
-                            <td>
-
+                            <td data-label="وضعیت">
                                 @if (item.IsAvailable)
                                 {
                                     <span class="status-badge status-active">
-                                        <i class="fa fa-check"></i>
+                                        <i class="fa fa-check" aria-hidden="true"></i>
                                         فعال
                                     </span>
                                 }
                                 else
                                 {
                                     <span class="status-badge status-inactive">
-                                        <i class="fa fa-ban"></i>
+                                        <i class="fa fa-ban" aria-hidden="true"></i>
                                         غیرفعال
                                     </span>
                                 }
-
                             </td>
 
-
-                            <td>
-
+                            <td class="col-hide-md" data-label="دسته‌بندی">
                                 <span class="category-badge">
-                                    <i class="fa fa-tag"></i>
+                                    <i class="fa fa-tag" aria-hidden="true"></i>
                                     @categoryName
                                 </span>
-
                             </td>
 
-
-                            <td>
-
-                                <span class="date-value">
-                                    @item.CreateDate.ToString("yyyy/MM/dd")
-                                </span>
-
+                            <td class="col-hide-lg" data-label="تاریخ ایجاد">
+                                <span class="date-value">@item.CreateDate.ToString("yyyy/MM/dd")</span>
                             </td>
 
-
-                            <td>
-
+                            <td class="cell-actions">
                                 <div class="action-group product-action-group">
 
                                     <a asp-action="Details"
                                        asp-route-id="@item.ProductId"
                                        class="action-btn action-view"
                                        title="مشاهده جزئیات"
-                                       aria-label="مشاهده جزئیات">
-
-                                        <i class="fa fa-eye"></i>
-
+                                       aria-label="مشاهده جزئیات @item.ProductName">
+                                        <i class="fa fa-eye" aria-hidden="true"></i>
                                     </a>
-
 
                                     <a asp-action="Edit"
                                        asp-route-id="@item.ProductId"
                                        class="action-btn action-edit"
                                        title="ویرایش محصول"
-                                       aria-label="ویرایش محصول">
-
-                                        <i class="fa fa-edit"></i>
-
+                                       aria-label="ویرایش @item.ProductName">
+                                        <i class="fa fa-edit" aria-hidden="true"></i>
                                     </a>
 
-
-                                    <form asp-action="Delete"
-                                          asp-route-id="@item.ProductId"
-                                          method="get"
-                                          class="product-delete-link">
-
-                                        <button type="submit"
-                                                class="action-btn action-delete"
-                                                title="حذف محصول"
-                                                aria-label="حذف محصول">
-
-                                            <i class="fa fa-trash"></i>
-
-                                        </button>
-
-                                    </form>
+                                    @* Delete opens a confirmation page (GET), so a plain link is the right element *@
+                                    <a asp-action="Delete"
+                                       asp-route-id="@item.ProductId"
+                                       class="action-btn action-delete"
+                                       title="حذف محصول"
+                                       aria-label="حذف @item.ProductName">
+                                        <i class="fa fa-trash" aria-hidden="true"></i>
+                                    </a>
 
                                 </div>
-
                             </td>
 
                         </tr>
                     }
-
                 </tbody>
 
             </table>
-
         </div>
 
-
-        <div id="productSearchEmpty"
-             class="product-search-empty"
-             style="display:none;">
-
-            <div class="product-empty-icon small">
+        <div class="product-search-empty d-none" data-filter-empty>
+            <div class="product-empty-icon small" aria-hidden="true">
                 <i class="fa fa-search"></i>
             </div>
 
-            <h4>
-                محصولی پیدا نشد
-            </h4>
-
-            <p>
-                عبارت جستجو را تغییر دهید.
-            </p>
-
+            <h4>محصولی پیدا نشد</h4>
+            <p>عبارت جستجو را تغییر دهید.</p>
         </div>
     }
 
-</div>
+</section>
 
-
-@section Scripts {
-
-    <script>
-
-        document.addEventListener("DOMContentLoaded", function () {
-
-            const searchInput =
-                document.getElementById("productSearch");
-
-            const clearButton =
-                document.getElementById("clearProductSearch");
-
-            const rows =
-                document.querySelectorAll(".product-row");
-
-            const emptyState =
-                document.getElementById("productSearchEmpty");
-
-
-            if (!searchInput) {
-                return;
-            }
-
-
-            function filterProducts() {
-
-                const query =
-                    searchInput.value
-                        .trim()
-                        .toLowerCase();
-
-
-                let visibleCount = 0;
-
-
-                rows.forEach(function (row) {
-
-                    const text =
-                        (row.dataset.search || "")
-                            .toLowerCase();
-
-
-                    const visible =
-                        !query ||
-                        text.includes(query);
-
-
-                    row.style.display =
-                        visible ? "" : "none";
-
-
-                    if (visible) {
-                        visibleCount++;
-                    }
-
-                });
-
-
-                if (emptyState) {
-
-                    emptyState.style.display =
-                        visibleCount === 0
-                            ? "block"
-                            : "none";
-
-                }
-
-
-                if (clearButton) {
-
-                    clearButton.classList.toggle(
-                        "visible",
-                        searchInput.value.length > 0
-                    );
-
-                }
-
-            }
-
-
-            searchInput.addEventListener(
-                "input",
-                filterProducts
-            );
-
-
-            if (clearButton) {
-
-                clearButton.addEventListener(
-                    "click",
-                    function () {
-
-                        searchInput.value = "";
-
-                        filterProducts();
-
-                        searchInput.focus();
-
-                    }
-                );
-
-            }
-
-        });
-
-    </script>
-
-}
+@* Search logic lives in admin.js (data-filter-*): no page script needed. *@

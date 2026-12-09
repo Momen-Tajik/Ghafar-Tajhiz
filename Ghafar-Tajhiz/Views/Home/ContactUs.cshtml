@@ -1,0 +1,137 @@
+﻿@{
+    ViewData["Title"] = "تماس با ما";
+
+
+
+    ViewData["MetaDescription"] =
+
+        "برای دریافت مشاوره خرید، راهنمایی درباره محصولات و پیگیری سفارش‌ها با کارشناسان غفار تجهیز از طریق تلگرام، بله و واتساپ در ارتباط باشید.";
+
+
+
+    // اطلاعات تماس مجموعه
+
+    const string TelegramUsername = "itsArshaDev";
+
+    const string BaleUsername = "arshatajik";
+
+    const string WhatsAppNumber = "989924641799";
+
+
+
+    // Social media links
+
+    var telegramUrl = $"https://t.me/{TelegramUsername}";
+
+    var baleUrl = $"https://ble.ir/{BaleUsername}";
+
+    var whatsappUrl = $"https://wa.me/{WhatsAppNumber}";
+}
+
+<main class="support-page">
+    <div class="support-container">
+
+        <header class="support-header">
+
+            <span class="support-kicker">
+                <i class="bi bi-headset" aria-hidden="true"></i>
+                همراه شما هستیم
+            </span>
+
+            <h1>تماس با غفار تجهیز</h1>
+
+            <p>
+                برای دریافت راهنمایی درباره محصولات، ثبت سفارش یا پیگیری خرید،
+                از طریق یکی از پیام‌رسان‌های زیر مستقیماً با ما در ارتباط باشید.
+            </p>
+
+        </header>
+
+        <section class="support-channels"
+                 aria-label="راه‌های ارتباط با غفار تجهیز">
+
+            <!-- Telegram -->
+            <a class="support-channel"
+               href="@telegramUrl"
+               target="_blank"
+               rel="noopener noreferrer"
+               aria-label="ارتباط با غفار تجهیز در تلگرام">
+
+                <span class="support-channel-icon" aria-hidden="true">
+                    <i class="fa fa-telegram" aria-hidden="true"></i>
+                </span>
+
+                <span class="support-channel-content">
+                    <strong>تلگرام</strong>
+
+                    <span>
+                        برای پرسش درباره محصولات و دریافت راهنمایی،
+                        در تلگرام پیام دهید.
+                    </span>
+                </span>
+
+                <span class="support-channel-action">
+                    گفت‌وگو در تلگرام
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                </span>
+
+            </a>
+
+            <!-- Bale -->
+            <a class="support-channel"
+               href="@baleUrl"
+               target="_blank"
+               rel="noopener noreferrer"
+               aria-label="ارتباط با غفار تجهیز در پیام‌رسان بله">
+
+                <span class="support-channel-icon" aria-hidden="true">
+                    <i class="fa fa-comments-o" aria-hidden="true"></i>
+                </span>
+
+                <span class="support-channel-content">
+                    <strong>بله</strong>
+
+                    <span>
+                        از طریق پیام‌رسان بله با کارشناسان غفار تجهیز
+                        در ارتباط باشید.
+                    </span>
+                </span>
+
+                <span class="support-channel-action">
+                    گفت‌وگو در بله
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                </span>
+
+            </a>
+
+            <!-- WhatsApp -->
+            <a class="support-channel"
+               href="@whatsappUrl"
+               target="_blank"
+               rel="noopener noreferrer"
+               aria-label="ارتباط با غفار تجهیز در واتساپ">
+
+                <span class="support-channel-icon" aria-hidden="true">
+                    <i class="fa fa-whatsapp" aria-hidden="true"></i>
+                </span>
+
+                <span class="support-channel-content">
+                    <strong>واتساپ</strong>
+
+                    <span>
+                        برای ارتباط مستقیم و ارسال پیام،
+                        واتساپ را انتخاب کنید.
+                    </span>
+                </span>
+
+                <span class="support-channel-action">
+                    گفت‌وگو در واتساپ
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                </span>
+
+            </a>
+
+        </section>
+
+    </div>
+</main>

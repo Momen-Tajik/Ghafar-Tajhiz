@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿
+using Microsoft.AspNetCore.Http;
 using System.ComponentModel.DataAnnotations;
 
 namespace Ghafar_Tajhiz.Models
@@ -18,6 +19,20 @@ namespace Ghafar_Tajhiz.Models
             @"^09[0-9]{9}$",
             ErrorMessage = "فرمت شماره موبایل نامعتبر است")]
         public string Mobile { get; set; } = string.Empty;
+
+
+        [Required(ErrorMessage = "چهار رقم آخر کارت الزامی است")]
+        [RegularExpression(
+            @"^[0-9]{4}$",
+            ErrorMessage = "چهار رقم آخر کارت باید دقیقاً ۴ رقم باشد")]
+        public string PayerCardLastFour { get; set; } = string.Empty;
+
+
+        [Required(ErrorMessage = "کد پیگیری بانکی الزامی است")]
+        [RegularExpression(
+            @"^[0-9]{4,100}$",
+            ErrorMessage = "کد پیگیری باید بین ۴ تا ۱۰۰ رقم باشد")]
+        public string BankTrackingCode { get; set; } = string.Empty;
 
 
         [Required(ErrorMessage = "آپلود رسید الزامی است")]

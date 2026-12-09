@@ -1,5 +1,7 @@
 ﻿using BusinessLogic.BasketItemServices;
+using BusinessLogic.BasketItemServices.Models;
 using BusinessLogic.BasketServices;
+using BusinessLogic.BasketServices.Models;
 using Ghafar_Tajhiz.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -70,12 +72,21 @@ namespace Ghafar_Tajhiz.Controllers
                 userId.Value);
 
 
-            if (!result)
+            if (!result.Succeeded)
             {
+                if (result.Status == AddToBasketStatus.Error)
+                {
+                    return StatusCode(500, new
+                    {
+                        res = false,
+                        msg = result.Message
+                    });
+                }
+
                 return BadRequest(new
                 {
                     res = false,
-                    msg = "افزودن محصول به سبد خرید انجام نشد."
+                    msg = result.Message
                 });
             }
 
@@ -83,7 +94,7 @@ namespace Ghafar_Tajhiz.Controllers
             return Ok(new
             {
                 res = true,
-                msg = "محصول با موفقیت به سبد خرید اضافه شد."
+                msg = result.Message
             });
         }
 
@@ -164,6 +175,70 @@ namespace Ghafar_Tajhiz.Controllers
             });
         }
 
+        // =========================================================
+        // Update Basket Item
+        // =========================================================
+
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateBasketItemQty(
+        [FromBody] UpdateBasketItemQtyDto model)
+        {
+            if (model == null || !ModelState.IsValid)
+            {
+                return BadRequest(new { res = false, msg = "اطلاعات نامعتبر است." });
+            }
+
+            var userId = GetCurrentUserId();
+            if (!userId.HasValue)
+            {
+                return Unauthorized(new
+                {
+                    res = false,
+                    msg = "لطفاً ابتدا وارد حساب کاربری شوید."
+                });
+            }
+
+            var result = await _basketItemService.UpdateQtyAsync(
+                model.BasketItemId, model.Qty, userId.Value);
+
+            return result.Status switch
+            {
+                UpdateQtyStatus.Success => Ok(new
+                {
+                    res = true,
+                    msg = result.Message,
+                    qty = result.Qty,
+                    unitPrice = result.UnitPrice,
+                    lineTotal = result.LineTotal,
+                    basketTotal = result.BasketTotal,
+                    basketCount = result.BasketCount,
+                    maxQty = result.MaxQty
+                }),
+
+                UpdateQtyStatus.NotFound => NotFound(new
+                {
+                    res = false,
+                    msg = result.Message
+                }),
+
+                UpdateQtyStatus.Error => StatusCode(500, new
+                {
+                    res = false,
+                    msg = result.Message
+                }),
+
+                _ => BadRequest(new
+                {
+                    res = false,
+                    msg = result.Message,
+                    qty = result.Qty,
+                    maxQty = result.MaxQty
+                })
+            };
+        }
 
         // =========================================================
         // Submit Payment + Receipt
@@ -172,7 +247,7 @@ namespace Ghafar_Tajhiz.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Pay(
-            [FromForm] PayDto model)
+                [FromForm] PayDto model)
         {
             if (!ModelState.IsValid)
             {
@@ -205,6 +280,8 @@ namespace Ghafar_Tajhiz.Controllers
                     await _basketService.Pay(
                         model.Mobile,
                         model.Address,
+                        model.PayerCardLastFour,
+                        model.BankTrackingCode,
                         model.Receipt,
                         userId.Value);
 

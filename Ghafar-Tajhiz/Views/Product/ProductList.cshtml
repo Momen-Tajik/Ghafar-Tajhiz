@@ -1,4 +1,5 @@
 ﻿@using BusinessLogic.ProductServices
+@using Ghafar_Tajhiz.ViewModels
 @model IEnumerable<ProductDto>
 @inject IConfiguration Configuration
 
@@ -309,16 +310,13 @@
                             </div>
 
 
-                            <a asp-controller="Product"
-                               asp-action="Index"
-                               asp-route-id="@item.ProductId"
-                               class="product-card-btn">
-
-                                مشاهده محصول
-
-                                <i class="fa fa-arrow-left"></i>
-
-                            </a>
+                            <partial name="~/Views/Shared/_ProductCardActions.cshtml"
+                                     model="new ProductCardActionsViewModel
+                                            {
+                                                ProductId = item.ProductId,
+                                                StockQuantity = item.StockQuantity,
+                                                IsAvailable = item.IsAvailable
+                                            }" />
 
                         </div>
 

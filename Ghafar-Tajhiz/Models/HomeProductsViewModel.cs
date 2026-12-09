@@ -25,5 +25,9 @@
         public string? ImageUrl { get; init; }
 
         public decimal Price { get; init; }
+
+        public int StockQuantity { get; init; }
+
+        public bool IsAvailable { get; init; } = true;
     }
 }

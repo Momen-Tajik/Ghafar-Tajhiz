@@ -6,6 +6,7 @@ using DataAccess.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using System.Text.RegularExpressions;
 
 namespace BusinessLogic.BasketServices
 {
@@ -29,7 +30,7 @@ namespace BusinessLogic.BasketServices
         // Add Product To Basket
         // =========================================================
 
-        public async Task<bool> AddToBasket(
+        public async Task<AddToBasketResult> AddToBasket(
             int productId,
             int qty,
             int userId)
@@ -38,7 +39,9 @@ namespace BusinessLogic.BasketServices
                 qty <= 0 ||
                 userId <= 0)
             {
-                return false;
+                return AddToBasketResult.Fail(
+                    AddToBasketStatus.InvalidRequest,
+                    "اطلاعات نامعتبر است.");
             }
 
             var product = await _context.Products
@@ -46,14 +49,41 @@ namespace BusinessLogic.BasketServices
                     p.ProductId == productId &&
                     p.IsAvailable);
 
-            if (product == null)
-                return false;
+            if (product == null ||
+                product.StockQuantity <= 0)
+            {
+                return AddToBasketResult.Fail(
+                    AddToBasketStatus.ProductUnavailable,
+                    "این محصول در حال حاضر موجود نیست.");
+            }
 
             var basket = await _context.Baskets
                 .Include(b => b.BasketItems)
                 .FirstOrDefaultAsync(b =>
                     b.UserId == userId &&
                     b.Status == BasketStatus.PendingPayment);
+
+            var basketItem = basket?.BasketItems
+                .FirstOrDefault(i =>
+                    i.ProductId == productId);
+
+            var currentQuantity =
+                basketItem?.Qty ?? 0;
+
+            // long: جلوگیری از سرریز int با مقدارهای خیلی بزرگ
+            var newQuantity =
+                (long)currentQuantity + qty;
+
+            if (newQuantity > product.StockQuantity)
+            {
+                var message = currentQuantity > 0
+                    ? $"موجودی این محصول {product.StockQuantity:N0} عدد است و {currentQuantity:N0} عدد از آن در سبد خرید شما قرار دارد."
+                    : $"حداکثر تعداد قابل سفارش این محصول {product.StockQuantity:N0} عدد است.";
+
+                return AddToBasketResult.Fail(
+                    AddToBasketStatus.NotEnoughStock,
+                    message);
+            }
 
             if (basket == null)
             {
@@ -66,19 +96,6 @@ namespace BusinessLogic.BasketServices
 
                 _context.Baskets.Add(basket);
             }
-
-            var basketItem = basket.BasketItems
-                .FirstOrDefault(i =>
-                    i.ProductId == productId);
-
-            var currentQuantity =
-                basketItem?.Qty ?? 0;
-
-            var newQuantity =
-                currentQuantity + qty;
-
-            if (newQuantity > product.StockQuantity)
-                return false;
 
             if (basketItem == null)
             {
@@ -94,7 +111,7 @@ namespace BusinessLogic.BasketServices
             }
             else
             {
-                basketItem.Qty = newQuantity;
+                basketItem.Qty = (int)newQuantity;
                 basketItem.UnitPrice = product.Price;
             }
 
@@ -110,10 +127,13 @@ namespace BusinessLogic.BasketServices
                     productId,
                     userId);
 
-                return false;
+                return AddToBasketResult.Fail(
+                    AddToBasketStatus.Error,
+                    "افزودن به سبد خرید انجام نشد. لطفاً دوباره تلاش کنید.");
             }
 
-            return true;
+            return AddToBasketResult.Ok(
+                "محصول با موفقیت به سبد خرید اضافه شد.");
         }
 
         // =========================================================
@@ -137,17 +157,27 @@ namespace BusinessLogic.BasketServices
         // Submit Payment + Receipt
         // =========================================================
 
-        public async Task<bool> Pay(
-            string mobile,
-            string address,
-            IFormFile receipt,
-            int userId)
+        public async Task<bool> Pay(string mobile, string address, string payerCardLastFour, string bankTrackingCode, IFormFile receipt, int userId)
         {
             if (userId <= 0)
                 return false;
 
             if (string.IsNullOrWhiteSpace(mobile) ||
-                string.IsNullOrWhiteSpace(address))
+                string.IsNullOrWhiteSpace(address) ||
+                string.IsNullOrWhiteSpace(payerCardLastFour) ||
+                string.IsNullOrWhiteSpace(bankTrackingCode))
+            {
+                return false;
+            }
+
+            if (!System.Text.RegularExpressions.Regex.IsMatch(
+                    payerCardLastFour, @"^[0-9]{4}$"))
+            {
+                return false;
+            }
+
+            if (!System.Text.RegularExpressions.Regex.IsMatch(
+                    bankTrackingCode, @"^[0-9]{4,100}$"))
             {
                 return false;
             }
@@ -200,6 +230,8 @@ namespace BusinessLogic.BasketServices
                 await _fileUploadService
                     .UploadReceiptAsync(receipt);
 
+
+
             if (string.IsNullOrWhiteSpace(receiptFileName))
                 return false;
 
@@ -207,17 +239,19 @@ namespace BusinessLogic.BasketServices
             // Update Order
             // =====================================================
 
-            basket.Address =
-                address.Trim();
+            basket.Address = address.Trim();
 
-            basket.MobileNumber =
-                mobile.Trim();
+            basket.MobileNumber = mobile.Trim();
 
-            basket.ReceiptImage =
-                receiptFileName;
+            basket.PayerCardLastFour =
+                payerCardLastFour.Trim();
 
-            basket.ReceiptUploadedAt =
-                DateTime.Now;
+            basket.BankTrackingCode =
+                bankTrackingCode.Trim();
+
+            basket.ReceiptImage = receiptFileName;
+
+            basket.ReceiptUploadedAt = DateTime.Now;
 
             basket.PaymentVerifiedAt = null;
 
@@ -474,6 +508,12 @@ namespace BusinessLogic.BasketServices
 
                     PaymentVerifiedAt =
                         b.PaymentVerifiedAt,
+
+                    PayerCardLastFour =
+                        b.PayerCardLastFour,
+
+                    BankTrackingCode =
+                        b.BankTrackingCode,
 
                     PaymentRejectionReason =
                         b.PaymentRejectionReason
@@ -850,6 +890,12 @@ namespace BusinessLogic.BasketServices
                         PaymentRejectionReason =
                             b.PaymentRejectionReason,
 
+                        PayerCardLastFour =
+                            b.PayerCardLastFour,
+
+                        BankTrackingCode =
+                            b.BankTrackingCode,
+
                         Items =
                             b.BasketItems
                                 .Select(i =>
@@ -879,17 +925,36 @@ namespace BusinessLogic.BasketServices
         // Resubmit Receipt
         // =========================================================
 
+        // =========================================================
+        // Resubmit Receipt
+        // =========================================================
+
         public async Task<bool> ResubmitReceipt(
             int basketId,
             int userId,
+            string payerCardLastFour,
+            string bankTrackingCode,
             IFormFile receipt)
         {
-            if (basketId <= 0)
+            if (basketId <= 0 || userId <= 0)
                 return false;
+
+            if (string.IsNullOrWhiteSpace(payerCardLastFour) ||
+                !Regex.IsMatch(payerCardLastFour, @"^[0-9]{4}$"))
+            {
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(bankTrackingCode) ||
+                !Regex.IsMatch(bankTrackingCode, @"^[0-9]{4,100}$"))
+            {
+                return false;
+            }
 
             if (receipt == null || receipt.Length == 0)
                 return false;
 
+            // فقط سفارش ردشده توسط همین کاربر قابل ارسال مجدد است.
             var basket = await _context.Baskets
                 .FirstOrDefaultAsync(b =>
                     b.BasketId == basketId &&
@@ -899,12 +964,22 @@ namespace BusinessLogic.BasketServices
             if (basket == null)
                 return false;
 
+            // آپلود رسید جدید
             var receiptFileName =
-                await _fileUploadService
-                    .UploadReceiptAsync(receipt);
+                await _fileUploadService.UploadReceiptAsync(receipt);
 
             if (string.IsNullOrWhiteSpace(receiptFileName))
                 return false;
+
+            // =====================================================
+            // Update Payment Information
+            // =====================================================
+
+            basket.PayerCardLastFour =
+                payerCardLastFour.Trim();
+
+            basket.BankTrackingCode =
+                bankTrackingCode.Trim();
 
             basket.ReceiptImage =
                 receiptFileName;
@@ -912,12 +987,14 @@ namespace BusinessLogic.BasketServices
             basket.ReceiptUploadedAt =
                 DateTime.Now;
 
+            // پاک کردن اطلاعات بررسی قبلی
             basket.PaymentVerifiedAt = null;
 
             basket.PaymentRejectionReason = null;
 
             basket.PaidDate = null;
 
+            // بازگشت سفارش به وضعیت انتظار بررسی
             basket.Status =
                 BasketStatus.AwaitingPaymentVerification;
 

@@ -1,78 +1,152 @@
-﻿
-@model IEnumerable<DataAccess.Models.Category>
+﻿@model IEnumerable<DataAccess.Models.Category>
 
 @{
     ViewData["Title"] = "دسته‌بندی‌ها";
+    var categories = Model?.ToList() ?? new List<DataAccess.Models.Category>();
 }
 
-<div class="page-header">
-    <h1>مدیریت دسته‌بندی‌ها</h1>
-    <p>ایجاد، ویرایش و حذف دسته‌بندی‌های محصولات</p>
-</div>
+<div data-filter-scope>
 
-<div class="admin-card">
+    <div class="page-header">
+        <div>
+            <span class="page-eyebrow">کاتالوگ</span>
+            <h1>مدیریت دسته‌بندی‌ها</h1>
+            <p>ایجاد، ویرایش و حذف دسته‌بندی‌های محصولات</p>
+        </div>
 
-    <div style="margin-bottom:16px;">
-        <a asp-action="Create" class="form-button">
-            <i class="fa fa-plus"></i>
+        <a asp-action="Create" class="form-button primary">
+            <i class="fa fa-plus" aria-hidden="true"></i>
             افزودن دسته‌بندی جدید
         </a>
     </div>
 
-    @if (!Model.Any())
-    {
-        <div class="empty-state">
-            هنوز هیچ دسته‌بندی‌ای ثبت نشده است.
-        </div>
-    }
-    else
-    {
-        <table class="admin-table">
-            <thead>
-                <tr>
-                    <th>نام دسته‌بندی</th>
-                    <th>توضیحات</th>
-                    <th style="width:140px;">عملیات</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in Model)
-                {
-                    <tr>
-                        <td>@item.CategoryName</td>
-                        <td>
-                            @(string.IsNullOrWhiteSpace(item.CategoryDescription)
-                                ? "—"
-                                : item.CategoryDescription)
-                        </td>
-                        <td>
-                            <div class="action-group">
-                                <a asp-action="Edit"
-                                   asp-route-id="@item.CategoryId"
-                                   class="action-btn action-edit"
-                                   title="ویرایش">
-                                    <i class="fa fa-edit"></i>
-                                </a>
+    <section class="admin-card" aria-labelledby="categoriesListTitle">
 
-                                <a asp-action="Details"
-                                   asp-route-id="@item.CategoryId"
-                                   class="action-btn action-view"
-                                   title="جزئیات">
-                                    <i class="fa fa-eye"></i>
-                                </a>
+        @if (!categories.Any())
+        {
+            <div class="empty-state">
+                <div class="empty-state-icon" aria-hidden="true">
+                    <i class="fa fa-list"></i>
+                </div>
+                <strong>هنوز هیچ دسته‌بندی‌ای ثبت نشده است</strong>
+                <span>برای شروع، اولین دسته‌بندی محصولات را اضافه کنید.</span>
+            </div>
+        }
+        else
+        {
+            <div class="table-toolbar">
+                <div>
+                    <h2 class="section-title" id="categoriesListTitle">
+                        فهرست دسته‌بندی‌ها
+                        <span class="count-badge" style="margin-inline-start:8px;min-height:30px;">
+                            <strong data-filter-count>@categories.Count</strong>
+                        </span>
+                    </h2>
+                </div>
 
-                                <a asp-action="Delete"
-                                   asp-route-id="@item.CategoryId"
-                                   class="action-btn action-delete"
-                                   title="حذف">
-                                    <i class="fa fa-trash"></i>
-                                </a>
-                            </div>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    }
+                <div class="table-search">
+                    <i class="fa fa-search" aria-hidden="true"></i>
+                    <input type="search"
+                           placeholder="جست‌وجوی دسته‌بندی..."
+                           aria-label="جست‌وجوی دسته‌بندی"
+                           autocomplete="off"
+                           enterkeyhint="search"
+                           data-filter-input />
+                    <button type="button"
+                            class="search-clear"
+                            data-filter-clear
+                            tabindex="-1"
+                            aria-label="پاک کردن جست‌وجو"
+                            title="پاک کردن جست‌وجو">
+                        <i class="fa fa-times" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <span class="admin-vh" role="status" aria-live="polite" data-filter-status></span>
+            </div>
+
+            <div class="table-scroll">
+                <table class="admin-table table-stack categories-table">
+                    <thead>
+                        <tr>
+                            <th>نام دسته‌بندی</th>
+                            <th>توضیحات</th>
+                            <th class="col-actions">عملیات</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in categories)
+                        {
+                            var hasDescription = !string.IsNullOrWhiteSpace(item.CategoryDescription);
+
+                            <tr data-filter-row
+                                data-search="@($"{item.CategoryName} {item.CategoryDescription}")">
+
+                                <td class="cell-primary">
+                                    <span class="category-badge">
+                                        <i class="fa fa-tag" aria-hidden="true"></i>
+                                        <strong>@item.CategoryName</strong>
+                                    </span>
+                                </td>
+
+                                <td class="cell-wide" data-label="توضیحات">
+                                    @if (hasDescription)
+                                    {
+                                        <span class="text-clamp-2" title="@item.CategoryDescription">@item.CategoryDescription</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="muted">—</span>
+                                    }
+                                </td>
+
+                                <td class="cell-actions">
+                                    <div class="action-group">
+                                        <a asp-action="Details"
+                                           asp-route-id="@item.CategoryId"
+                                           class="action-btn action-view"
+                                           title="جزئیات"
+                                           aria-label="مشاهده جزئیات @item.CategoryName">
+                                            <i class="fa fa-eye" aria-hidden="true"></i>
+                                        </a>
+
+                                        <a asp-action="Edit"
+                                           asp-route-id="@item.CategoryId"
+                                           class="action-btn action-edit"
+                                           title="ویرایش"
+                                           aria-label="ویرایش @item.CategoryName">
+                                            <i class="fa fa-edit" aria-hidden="true"></i>
+                                        </a>
+
+                                        <a asp-action="Delete"
+                                           asp-route-id="@item.CategoryId"
+                                           class="action-btn action-delete"
+                                           title="حذف"
+                                           aria-label="حذف @item.CategoryName">
+                                            <i class="fa fa-trash" aria-hidden="true"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+
+                        <tr data-filter-empty class="d-none">
+                            <td colspan="3">
+                                <div class="empty-state compact-empty-state">
+                                    <div class="empty-state-icon" aria-hidden="true">
+                                        <i class="fa fa-search"></i>
+                                    </div>
+                                    <strong>دسته‌بندی‌ای پیدا نشد</strong>
+                                    <span>عبارت جست‌وجو را تغییر دهید.</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        }
+
+    </section>
 
 </div>

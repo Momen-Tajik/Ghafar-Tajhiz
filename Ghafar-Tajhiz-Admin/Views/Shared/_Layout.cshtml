@@ -2,7 +2,8 @@
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#2b2340" />
 
     <title>@ViewData["Title"] | پنل مدیریت</title>
 
@@ -25,34 +26,55 @@
         var errorMessage = TempData["Error"] as string;
     }
 
+    <a class="skip-link" href="#main">پرش به محتوا</a>
+
     <header class="admin-navbar">
-        <div class="admin-brand">
-            <div class="admin-brand-icon">
-                <i class="fa fa-cogs"></i>
-            </div>
-            <div>
-                <div class="admin-brand-title">Ghafar Tajhiz</div>
-                <div class="admin-brand-subtitle">پنل مدیریت</div>
+        <div class="admin-navbar-start">
+            <button type="button"
+                    class="nav-toggle"
+                    data-nav-toggle
+                    aria-controls="adminSidebar"
+                    aria-expanded="false"
+                    aria-label="باز کردن منو">
+                <i class="fa fa-bars" aria-hidden="true"></i>
+            </button>
+
+            <div class="admin-brand">
+                <div class="admin-brand-icon" aria-hidden="true">
+                    <i class="fa fa-cogs"></i>
+                </div>
+                <div>
+                    <div class="admin-brand-title">Ghafar Tajhiz</div>
+                    <div class="admin-brand-subtitle">پنل مدیریت</div>
+                </div>
             </div>
         </div>
 
+        @* The form tag helper (method=post + asp-*) already emits the anti-forgery token *@
         <form asp-controller="AdminAccount"
               asp-action="Logout"
               method="post"
               class="logout-form">
-            @Html.AntiForgeryToken()
-
-            <button type="submit" class="logout">
-                <i class="fa fa-sign-out"></i>
+            <button type="submit" class="logout" aria-label="خروج">
+                <i class="fa fa-sign-out" aria-hidden="true"></i>
                 <span>خروج</span>
             </button>
         </form>
     </header>
 
+    <div class="nav-backdrop" data-nav-close aria-hidden="true"></div>
+
     <div class="admin-container">
-        <aside class="admin-sidebar" aria-label="منوی مدیریت">
+        <aside class="admin-sidebar" id="adminSidebar" aria-label="منوی مدیریت">
             <div class="sidebar-heading">
                 <span>منوی اصلی</span>
+
+                <button type="button"
+                        class="nav-close"
+                        data-nav-close
+                        aria-label="بستن منو">
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                </button>
             </div>
 
             <nav>
@@ -62,7 +84,7 @@
                            asp-action="Index"
                            class="@(IsActive("Home") ? "active" : null)"
                            aria-current="@(IsActive("Home") ? "page" : null)">
-                            <span class="sidebar-icon"><i class="fa fa-dashboard"></i></span>
+                            <span class="sidebar-icon"><i class="fa fa-dashboard" aria-hidden="true"></i></span>
                             <span>داشبورد</span>
                         </a>
                     </li>
@@ -72,7 +94,7 @@
                            asp-action="Index"
                            class="@(IsActive("Categories") ? "active" : null)"
                            aria-current="@(IsActive("Categories") ? "page" : null)">
-                            <span class="sidebar-icon"><i class="fa fa-list"></i></span>
+                            <span class="sidebar-icon"><i class="fa fa-list" aria-hidden="true"></i></span>
                             <span>دسته‌بندی‌ها</span>
                         </a>
                     </li>
@@ -82,7 +104,7 @@
                            asp-action="Index"
                            class="@(IsActive("Products") ? "active" : null)"
                            aria-current="@(IsActive("Products") ? "page" : null)">
-                            <span class="sidebar-icon"><i class="fa fa-cube"></i></span>
+                            <span class="sidebar-icon"><i class="fa fa-cube" aria-hidden="true"></i></span>
                             <span>محصولات</span>
                         </a>
                     </li>
@@ -92,7 +114,7 @@
                            asp-action="Index"
                            class="@(IsActive("Orders") ? "active" : null)"
                            aria-current="@(IsActive("Orders") ? "page" : null)">
-                            <span class="sidebar-icon"><i class="fa fa-shopping-cart"></i></span>
+                            <span class="sidebar-icon"><i class="fa fa-shopping-cart" aria-hidden="true"></i></span>
                             <span>سفارش‌ها</span>
                         </a>
                     </li>
@@ -102,7 +124,7 @@
                            asp-action="Index"
                            class="@(IsActive("AdminUser") ? "active" : null)"
                            aria-current="@(IsActive("AdminUser") ? "page" : null)">
-                            <span class="sidebar-icon"><i class="fa fa-users"></i></span>
+                            <span class="sidebar-icon"><i class="fa fa-users" aria-hidden="true"></i></span>
                             <span>کاربران</span>
                         </a>
                     </li>
@@ -110,7 +132,7 @@
             </nav>
         </aside>
 
-        <main class="admin-content">
+        <main class="admin-content" id="main" tabindex="-1">
             @RenderBody()
         </main>
     </div>

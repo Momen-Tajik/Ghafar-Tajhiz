@@ -3173,3 +3173,783 @@ button {
         transform: none;
     }
 }
+
+/* =========================================================
+   27. REFINEMENTS
+   ---------------------------------------------------------
+   Append this block to the END of admin.css.
+   Nothing above is removed: it only fixes gaps and adds
+   container-query-driven responsive behaviour.
+
+   - Tables adapt to the width of their own container
+     (not the viewport), so they behave correctly next to
+     the 252px sidebar as well as on phones.
+   - Touch / hover / iOS zoom / safe-area / dvh fixes.
+   - Missing classes used by the views (.action-approve ...).
+   ========================================================= */
+
+
+/* ---------------------------------------------------------
+   27.1  Viewport units, safe areas
+   --------------------------------------------------------- */
+
+:root {
+    --admin-gutter: clamp(14px, 3vw, 32px);
+}
+
+@media (max-width: 768px) {
+    :root {
+        --admin-gutter: 14px;
+    }
+}
+
+@supports (min-height: 100dvh) {
+    body.admin-body,
+    .auth-page {
+        min-height: 100dvh;
+    }
+
+    .admin-container {
+        min-height: calc(100dvh - 68px);
+    }
+}
+
+/* Desktop sidebar: own height so it scrolls independently (>= 992px) */
+@media (min-width: 992px) {
+    .admin-sidebar {
+        height: calc(100vh - 68px);
+    }
+}
+
+@supports (height: 100dvh) {
+    @media (min-width: 992px) {
+        .admin-sidebar {
+            height: calc(100dvh - 68px);
+        }
+    }
+}
+
+.admin-navbar {
+    padding-left: max(var(--admin-gutter), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--admin-gutter), env(safe-area-inset-right, 0px));
+}
+
+.admin-footer {
+    padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+}
+
+
+/* ---------------------------------------------------------
+   27.2  Native controls
+   --------------------------------------------------------- */
+
+/* Hide the browser's own clear button; we ship our own */
+.table-search input::-webkit-search-cancel-button,
+.product-search-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+}
+
+/* Bootstrap's select arrow sits on the right and collides with RTL text.
+   Move it to the left. The theme's :focus/:hover rules use the `background`
+   shorthand, which would wipe the arrow, so every state re-declares it. */
+:root {
+    --admin-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5 6 6.5l5-5' stroke='%237b7590' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.form-select,
+.form-select:hover,
+.form-select:focus {
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: var(--admin-select-arrow);
+    background-repeat: no-repeat;
+    background-position: left 15px center;
+    background-size: 12px 8px;
+}
+
+.form-select {
+    padding: 10px 15px 10px 40px;
+}
+
+/* iOS Safari zooms the page when a focused field is under 16px */
+@supports (-webkit-touch-callout: none) {
+    .form-input,
+    .form-select,
+    .form-textarea,
+    .table-search input,
+    .product-search-input {
+        font-size: 16px;
+    }
+}
+
+
+/* ---------------------------------------------------------
+   27.3  Utilities
+   --------------------------------------------------------- */
+
+.admin-vh {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* LTR content (phone, email, dates) inside an RTL flow */
+.ltr-value {
+    direction: ltr;
+    unicode-bidi: isolate;
+    overflow-wrap: anywhere;
+}
+
+.text-clamp-2 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+
+.page-header {
+    flex-wrap: wrap;
+}
+
+    .page-header > div:first-child {
+        min-width: 0;
+    }
+
+
+/* ---------------------------------------------------------
+   27.4  Missing / new components
+   --------------------------------------------------------- */
+
+/* Row actions */
+.action-btn {
+    padding: 0;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.action-approve,
+.action-accept {
+    background: var(--admin-success);
+}
+
+.action-reject,
+.action-cancel {
+    background: var(--admin-danger);
+}
+
+.action-ship {
+    background: var(--admin-lilac-ink);
+}
+
+/* Status badges */
+.status-badge-warning {
+    background: var(--admin-warning-soft);
+    color: #a96c00;
+}
+
+.status-badge-info {
+    background: var(--admin-info-soft);
+    color: #2f6b9a;
+}
+
+.status-badge.with-dot::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* A bare .badge (no variant) must stay readable next to Bootstrap's white text */
+.badge:not([class*="badge-"]):not(.status-badge) {
+    background: #f1eff5;
+    color: #7b7590;
+}
+
+/* Orders cells */
+.order-status {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.reject-reason {
+    max-width: 260px;
+    padding: 6px 10px;
+    border-radius: 12px;
+    background: var(--admin-danger-soft);
+    color: #b83246;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.order-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.order-chip {
+    padding: 2px 10px;
+    border-radius: var(--admin-pill);
+    background: var(--admin-lilac);
+    color: var(--admin-lilac-ink);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.8;
+}
+
+/* Filter bar (orders) */
+.filter-bar {
+    display: grid;
+    grid-template-columns: minmax(220px, 1.8fr) minmax(160px, 1fr) minmax(140px, 1fr) auto;
+    align-items: end;
+    gap: 12px;
+}
+
+.filter-field {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+    .filter-field > label {
+        color: #6b6580;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+.filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+@media (max-width: 1100px) {
+    .filter-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .filter-field--search,
+    .filter-actions {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 576px) {
+    .filter-bar {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-actions .admin-btn {
+        flex: 1;
+    }
+}
+
+/* Dashboard: keep two columns on large phones / small tablets */
+@media (min-width: 577px) and (max-width: 768px) {
+    .quick-actions-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+/* ---------------------------------------------------------
+   27.5  Responsive tables (container queries)
+
+   Markup contract:
+     <div class="table-scroll">
+       <table class="admin-table table-stack">
+         td.cell-index    -> hidden when stacked
+         td.cell-primary  -> card header, no label
+         td[data-label]   -> "label : value" row
+         td.cell-wide     -> full-width row in the 2-column card
+         td.cell-actions  -> action row at the bottom
+         .col-hide-md / .col-hide-lg -> low-priority columns that
+                                        drop out before stacking
+   --------------------------------------------------------- */
+
+.table-scroll {
+    container-type: inline-size;
+    container-name: tbl;
+}
+
+.admin-table.table-stack,
+.admin-table.table-stack.products-table {
+    min-width: 0;
+}
+
+    .admin-table.table-stack .empty-state {
+        width: 100%;
+    }
+
+/* Drop low-priority columns while the table is still a table */
+@container tbl (880px <= width < 1000px) {
+    .col-hide-md {
+        display: none;
+    }
+}
+
+@container tbl (880px <= width < 1100px) {
+    .col-hide-lg {
+        display: none;
+    }
+}
+
+/* Stack: every record becomes a card */
+@container tbl (width < 880px) {
+    .admin-table.table-stack {
+        display: block;
+        border-spacing: 0;
+    }
+        /* Visually hidden, still exposed to assistive tech (roles are set in JS) */
+        .admin-table.table-stack thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+
+        .admin-table.table-stack tbody {
+            display: grid;
+            gap: 12px;
+            padding: 2px;
+        }
+
+            .admin-table.table-stack tbody tr {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr);
+                padding: 4px 16px;
+                border: 1.5px solid var(--admin-border);
+                border-radius: 20px;
+                background: #fff;
+                box-shadow: var(--admin-shadow);
+                filter: none;
+                transform: none;
+            }
+
+                .admin-table.table-stack tbody tr:hover {
+                    filter: none;
+                    transform: none;
+                }
+
+            .admin-table.table-stack tbody td {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 14px;
+                min-width: 0;
+                padding: 11px 0 !important;
+                border: 0 !important;
+                border-radius: 0 !important;
+                background: transparent !important;
+                font-size: 12px;
+                text-align: start;
+            }
+
+                .admin-table.table-stack tbody td + td {
+                    border-top: 1px dashed var(--admin-border) !important;
+                }
+
+                .admin-table.table-stack tbody td[data-label]::before {
+                    content: attr(data-label);
+                    flex: 0 0 auto;
+                    color: #8c86a3;
+                    font-size: 11px;
+                    font-weight: 700;
+                }
+
+                .admin-table.table-stack tbody td.cell-index {
+                    display: none;
+                }
+
+                .admin-table.table-stack tbody td.cell-primary {
+                    justify-content: flex-start;
+                    padding-top: 14px !important;
+                    border-top: 0 !important;
+                }
+
+                .admin-table.table-stack tbody td.cell-wide {
+                    align-items: flex-start;
+                }
+
+                .admin-table.table-stack tbody td.cell-actions {
+                    justify-content: flex-end;
+                    padding-bottom: 14px !important;
+                }
+
+        .admin-table.table-stack .action-group {
+            width: 100%;
+            justify-content: flex-end;
+        }
+
+        .admin-table.table-stack .order-items {
+            justify-content: flex-end;
+        }
+
+        .admin-table.table-stack .order-status {
+            align-items: flex-end;
+            text-align: end;
+        }
+        /* Content that had fixed widths for the table layout */
+        .admin-table.table-stack .user-table-name,
+        .admin-table.table-stack .product-table-info {
+            min-width: 0;
+        }
+
+        .admin-table.table-stack td.cell-primary > .product-table-info,
+        .admin-table.table-stack td.cell-primary > .user-table-name {
+            flex: 1;
+        }
+
+        .admin-table.table-stack .product-description {
+            max-width: 100%;
+        }
+}
+
+/* Wide cards: two label/value pairs per row */
+@container tbl (560px <= width < 880px) {
+    .admin-table.table-stack tbody tr {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 28px;
+    }
+
+    .admin-table.table-stack tbody td.cell-primary,
+    .admin-table.table-stack tbody td.cell-wide,
+    .admin-table.table-stack tbody td.cell-actions {
+        grid-column: 1 / -1;
+    }
+}
+
+
+/* ---------------------------------------------------------
+   27.6  Navbar + off-canvas sidebar (< 992px)
+
+   Layout contract (_AdminLayout.cshtml):
+     button[data-nav-toggle]  hamburger in the navbar
+     aside#adminSidebar       becomes the drawer
+     [data-nav-close]         close button + backdrop
+     body.nav-open            set by admin.js
+   --------------------------------------------------------- */
+
+.admin-navbar-start {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.admin-brand {
+    min-width: 0;
+}
+
+    .admin-brand > div:last-child {
+        min-width: 0;
+    }
+
+.admin-brand-title,
+.admin-brand-subtitle {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nav-toggle,
+.nav-close,
+.nav-backdrop {
+    display: none;
+}
+
+.skip-link {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2000;
+    padding: 8px 16px;
+    border-radius: var(--admin-pill);
+    background: #fff;
+    color: var(--admin-dark);
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: var(--admin-shadow-hover);
+    transform: translateY(-200%);
+    transition: transform 0.2s ease;
+}
+
+    .skip-link:focus {
+        transform: none;
+    }
+
+.admin-content:focus {
+    outline: none;
+}
+
+@media (max-width: 991.98px) {
+    .nav-toggle {
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1.5px solid rgba(255, 255, 255, 0.26);
+        border-radius: 14px;
+        background: transparent;
+        color: #fff;
+        font-size: 18px;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+    }
+
+        .nav-toggle:hover,
+        .nav-toggle[aria-expanded="true"] {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .nav-toggle:focus-visible,
+        .nav-close:focus-visible {
+            outline-color: #fff;
+        }
+
+    .admin-container {
+        display: block;
+        min-height: 0;
+    }
+
+    .admin-content {
+        width: 100%;
+    }
+
+    /* The sidebar becomes a drawer that slides in from the right (RTL start) */
+    .admin-sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        right: 0;
+        z-index: 1100;
+        width: min(300px, 86vw);
+        height: 100vh;
+        min-height: 0;
+        flex: none;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        border: 0;
+        box-shadow: none;
+        visibility: hidden;
+        transform: translateX(100%);
+        transition: transform 0.3s ease, visibility 0s linear 0.3s, box-shadow 0.3s ease;
+    }
+
+    @supports (height: 100dvh) {
+        .admin-sidebar {
+            height: 100dvh;
+        }
+    }
+
+    .nav-open .admin-sidebar {
+        visibility: visible;
+        transform: none;
+        box-shadow: -18px 0 48px rgba(43, 35, 64, 0.35);
+        transition: transform 0.3s ease, visibility 0s, box-shadow 0.3s ease;
+    }
+
+    /* Undo the old horizontal-strip rules from the mobile section */
+    .sidebar-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 22px 8px;
+    }
+
+    .admin-sidebar ul {
+        display: block;
+        width: auto;
+        padding: 4px 12px 22px;
+    }
+
+    .admin-sidebar li {
+        margin: 4px 0;
+    }
+
+        .admin-sidebar li a {
+            min-height: 48px;
+            padding: 0 14px;
+            font-size: 13px;
+        }
+
+            .admin-sidebar li a:hover {
+                transform: none;
+            }
+
+    .sidebar-icon {
+        width: 26px;
+        height: 26px;
+        font-size: 13px;
+    }
+
+    .nav-close {
+        width: 36px;
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+        cursor: pointer;
+    }
+
+    .nav-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 1050;
+        display: block;
+        background: rgba(43, 35, 64, 0.55);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+    }
+
+    .nav-open .nav-backdrop {
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 0.3s ease, visibility 0s;
+    }
+
+    body.nav-open {
+        overflow: hidden;
+    }
+}
+
+@media (max-width: 380px) {
+    .admin-brand-subtitle {
+        display: none;
+    }
+
+    .admin-navbar-start {
+        gap: 8px;
+    }
+
+    .admin-brand {
+        gap: 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-sidebar,
+    .nav-backdrop {
+        transition-duration: 0.01ms !important;
+    }
+}
+
+
+/* ---------------------------------------------------------
+   27.7  Touch & hover
+   --------------------------------------------------------- */
+
+/* Touch screens keep ":hover" after a tap, which leaves rows/cards "stuck" lifted */
+@media (hover: none) {
+    .admin-table tbody tr:hover {
+        transform: none;
+        filter: drop-shadow(0 3px 8px rgba(60, 40, 110, 0.05));
+    }
+
+        .admin-table tbody tr:hover td,
+        .admin-table tbody tr:hover td:first-child,
+        .admin-table tbody tr:hover td:last-child {
+            background: #fff;
+            border-top-color: var(--admin-border);
+            border-bottom-color: var(--admin-border);
+        }
+
+            .admin-table tbody tr:hover td:first-child {
+                border-right-color: var(--admin-border);
+            }
+
+            .admin-table tbody tr:hover td:last-child {
+                border-left-color: var(--admin-border);
+            }
+
+    .quick-action:hover,
+    .receipt-thumbnail-wrapper:hover,
+    .file-upload-box:hover,
+    .action-btn:hover,
+    .admin-btn:hover,
+    .form-button:hover {
+        transform: none;
+    }
+
+    .quick-action:active {
+        transform: scale(0.98);
+    }
+
+    .action-btn:active {
+        transform: scale(0.94);
+    }
+}
+
+/* Comfortable tap targets (>= 44px) */
+@media (pointer: coarse) {
+    .action-btn {
+        width: 44px;
+        height: 44px;
+    }
+
+    .search-clear,
+    .product-search-clear,
+    .password-toggle {
+        width: 36px;
+        height: 36px;
+    }
+
+    .admin-sidebar li a {
+        min-height: 44px;
+    }
+
+    .form-input,
+    .form-select {
+        min-height: 48px;
+    }
+}
+
+
+/* ---------------------------------------------------------
+   27.8  Print
+   --------------------------------------------------------- */
+
+@media print {
+    .admin-navbar,
+    .admin-sidebar,
+    .admin-footer,
+    .table-toolbar,
+    .product-toolbar,
+    .filter-bar,
+    .action-group {
+        display: none !important;
+    }
+
+    body.admin-body {
+        background: #fff;
+    }
+
+    .admin-card {
+        border-color: #ccc;
+        box-shadow: none;
+    }
+}

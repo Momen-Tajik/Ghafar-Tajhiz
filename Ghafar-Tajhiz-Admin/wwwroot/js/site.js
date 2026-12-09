@@ -15,7 +15,7 @@
             })
             .replace(/ي/g, 'ی')
             .replace(/ك/g, 'ک')
-            .replace(/[\u200c\u200f\u200e]/g, ' ')
+            .replace(/[‌‏‎]/g, ' ')
             .replace(/\s+/g, ' ')
             .trim()
             .toLowerCase();
@@ -77,11 +77,6 @@ const adminSwalBase = {
     buttonsStyling: true
 };
 
-
-/* =========================================================
-   SUCCESS ALERT
-   ========================================================= */
-
 function showSuccessAlert(
     title = 'موفق',
     text = 'عملیات با موفقیت انجام شد.'
@@ -93,11 +88,6 @@ function showSuccessAlert(
         icon: 'success'
     });
 }
-
-
-/* =========================================================
-   ERROR ALERT
-   ========================================================= */
 
 function showFailAlert(
     title = 'خطا',
@@ -111,14 +101,7 @@ function showFailAlert(
     });
 }
 
-
-/* =========================================================
-   SUCCESS TOAST
-   ========================================================= */
-
-function showSuccessToast(
-    text = 'عملیات با موفقیت انجام شد.'
-) {
+function showSuccessToast(text = 'عملیات با موفقیت انجام شد.') {
     return Swal.fire({
         toast: true,
         position: 'top-start',
@@ -127,20 +110,11 @@ function showSuccessToast(
         showConfirmButton: false,
         timer: 2800,
         timerProgressBar: true,
-        customClass: {
-            popup: 'admin-toast'
-        }
+        customClass: { popup: 'admin-toast' }
     });
 }
 
-
-/* =========================================================
-   ERROR TOAST
-   ========================================================= */
-
-function showErrorToast(
-    text = 'عملیات ناموفق بود.'
-) {
+function showErrorToast(text = 'عملیات ناموفق بود.') {
     return Swal.fire({
         toast: true,
         position: 'top-start',
@@ -149,27 +123,50 @@ function showErrorToast(
         showConfirmButton: false,
         timer: 3500,
         timerProgressBar: true,
-        customClass: {
-            popup: 'admin-toast'
-        }
+        customClass: { popup: 'admin-toast' }
     });
 }
 
 
 /* =========================================================
-   APPROVE PAYMENT
+   ORDER ACTIONS (approve / reject / ship)
+
+   Markup (preferred, no inline JS):
+     <button type="button"
+             data-order-action="approve|reject|ship"
+             data-order-id="@item.AdminOrderId">
+
+   The global ApprovePayment / RejectPayment / ShipOrder
+   functions are kept for pages that still use onclick="...".
    ========================================================= */
 
-async function ApprovePayment(basketId) {
-    if (!basketId || basketId <= 0) {
+function isValidId(id) {
+    return Number.isInteger(id) && id > 0;
+}
+
+/* Returns the id as a number, or null (and shows an error) if unusable */
+function requireOrderContext(basketId) {
+    const id = Number(basketId);
+
+    if (!isValidId(id)) {
         showFailAlert('خطا', 'شناسه سفارش نامعتبر است.');
-        return;
+        return null;
     }
 
     const token = getAntiForgeryToken();
 
     if (!token) {
         showFailAlert('خطا', 'توکن امنیتی پیدا نشد.');
+        return null;
+    }
+
+    return { id: id, token: token };
+}
+
+async function ApprovePayment(basketId) {
+    const ctx = requireOrderContext(basketId);
+
+    if (!ctx) {
         return;
     }
 
@@ -190,11 +187,11 @@ async function ApprovePayment(basketId) {
 
     try {
         const response = await fetch(
-            `/Orders/ApprovePayment?id=${basketId}`,
+            `/Orders/ApprovePayment?id=${encodeURIComponent(ctx.id)}`,
             {
                 method: 'POST',
                 headers: {
-                    'RequestVerificationToken': token,
+                    'RequestVerificationToken': ctx.token,
                     'X-Requested-With': 'XMLHttpRequest'
                 }
             }
@@ -215,21 +212,10 @@ async function ApprovePayment(basketId) {
     }
 }
 
-
-/* =========================================================
-   REJECT PAYMENT
-   ========================================================= */
-
 async function RejectPayment(basketId) {
-    if (!basketId || basketId <= 0) {
-        showFailAlert('خطا', 'شناسه سفارش نامعتبر است.');
-        return;
-    }
+    const ctx = requireOrderContext(basketId);
 
-    const token = getAntiForgeryToken();
-
-    if (!token) {
-        showFailAlert('خطا', 'توکن امنیتی پیدا نشد.');
+    if (!ctx) {
         return;
     }
 
@@ -272,11 +258,11 @@ async function RejectPayment(basketId) {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'RequestVerificationToken': token,
+                    'RequestVerificationToken': ctx.token,
                     'X-Requested-With': 'XMLHttpRequest'
                 },
                 body: JSON.stringify({
-                    basketId: basketId,
+                    basketId: ctx.id,
                     reason: reason
                 })
             }
@@ -297,21 +283,10 @@ async function RejectPayment(basketId) {
     }
 }
 
-
-/* =========================================================
-   SHIP ORDER
-   ========================================================= */
-
 async function ShipOrder(basketId) {
-    if (!basketId || basketId <= 0) {
-        showFailAlert('خطا', 'شناسه سفارش نامعتبر است.');
-        return;
-    }
+    const ctx = requireOrderContext(basketId);
 
-    const token = getAntiForgeryToken();
-
-    if (!token) {
-        showFailAlert('خطا', 'توکن امنیتی پیدا نشد.');
+    if (!ctx) {
         return;
     }
 
@@ -332,11 +307,11 @@ async function ShipOrder(basketId) {
 
     try {
         const response = await fetch(
-            `/Orders/ShipOrder?id=${basketId}`,
+            `/Orders/ShipOrder?id=${encodeURIComponent(ctx.id)}`,
             {
                 method: 'POST',
                 headers: {
-                    'RequestVerificationToken': token,
+                    'RequestVerificationToken': ctx.token,
                     'X-Requested-With': 'XMLHttpRequest'
                 }
             }
@@ -357,9 +332,33 @@ async function ShipOrder(basketId) {
     }
 }
 
+/* Delegated handler for data-order-action buttons */
+document.addEventListener('click', function (event) {
+    const button = event.target.closest('[data-order-action]');
+
+    if (!button || button.disabled) {
+        return;
+    }
+
+    const id = button.getAttribute('data-order-id');
+
+    switch (button.getAttribute('data-order-action')) {
+        case 'approve':
+            ApprovePayment(id);
+            break;
+        case 'reject':
+            RejectPayment(id);
+            break;
+        case 'ship':
+            ShipOrder(id);
+            break;
+    }
+});
+
 
 /* =========================================================
    DELETE CONFIRMATION
+   <form class="delete-confirm-form" data-item-name="...">
    ========================================================= */
 
 document.addEventListener('submit', async function (event) {
@@ -395,6 +394,7 @@ document.addEventListener('submit', async function (event) {
         submitButton.innerHTML = '<i class="fa fa-spinner fa-spin"></i>';
     }
 
+    /* form.submit() does not re-fire the submit event, so there is no loop */
     form.submit();
 });
 
@@ -456,86 +456,153 @@ document.addEventListener('click', function (event) {
         icon.classList.toggle('fa-eye-slash', shouldShow);
     }
 
-    button.setAttribute(
-        'aria-label',
-        shouldShow ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'
-    );
+    const label = shouldShow ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور';
 
-    button.setAttribute(
-        'title',
-        shouldShow ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'
-    );
+    button.setAttribute('aria-label', label);
+    button.setAttribute('title', label);
 });
 
 
 /* =========================================================
-   USER TABLE SEARCH
+   LIST FILTER (generic, client-side)
+
+   <section data-filter-scope>
+     <input data-filter-input>
+     <button data-filter-clear>
+     <span data-filter-count></span>
+     <span data-filter-status class="admin-vh" aria-live="polite">
+     <tr data-filter-row data-search="text to match">
+     <tr data-filter-empty class="d-none">
    ========================================================= */
 
 document.addEventListener('DOMContentLoaded', function () {
-    const searchInput = document.querySelector('[data-user-search]');
-    const clearButton = document.querySelector('[data-search-clear]');
-    const rows = Array.from(document.querySelectorAll('[data-user-row]'));
-    const emptyRow = document.querySelector('[data-user-empty]');
-    const countElement = document.getElementById('usersCount');
+    document.querySelectorAll('[data-filter-scope]').forEach(function (scope) {
+        const input = scope.querySelector('[data-filter-input]');
+        const clearButton = scope.querySelector('[data-filter-clear]');
+        const rows = Array.from(scope.querySelectorAll('[data-filter-row]'));
+        const emptyState = scope.querySelector('[data-filter-empty]');
+        const countElement = scope.querySelector('[data-filter-count]');
+        const statusElement = scope.querySelector('[data-filter-status]');
 
-    if (!searchInput || !rows.length) {
-        return;
-    }
+        if (!input || !rows.length) {
+            return;
+        }
 
-    function updateSearch() {
-        const query = window.normalizeAdminText(searchInput.value);
-        let visibleCount = 0;
-
-        rows.forEach(function (row) {
-            const searchableText = window.normalizeAdminText(
+        /* Normalise each row's text once, not on every keystroke */
+        const index = rows.map(function (row) {
+            return window.normalizeAdminText(
                 row.getAttribute('data-search') || row.textContent
             );
+        });
 
-            const matched = !query || searchableText.includes(query);
+        let timer = 0;
 
-            row.classList.toggle('d-none', !matched);
+        function apply() {
+            const query = window.normalizeAdminText(input.value);
+            let visible = 0;
 
-            if (matched) {
-                visibleCount++;
+            rows.forEach(function (row, i) {
+                const matched = !query || index[i].includes(query);
+
+                row.classList.toggle('d-none', !matched);
+
+                if (matched) {
+                    visible++;
+                }
+            });
+
+            if (emptyState) {
+                emptyState.classList.toggle('d-none', visible !== 0);
+            }
+
+            if (countElement) {
+                countElement.textContent = visible;
+            }
+
+            if (statusElement) {
+                statusElement.textContent = visible === 0
+                    ? 'نتیجه‌ای پیدا نشد'
+                    : visible + ' مورد پیدا شد';
+            }
+
+            if (clearButton) {
+                const hasValue = input.value.length > 0;
+
+                /* is-visible: .search-clear, visible: .product-search-clear */
+                clearButton.classList.toggle('is-visible', hasValue);
+                clearButton.classList.toggle('visible', hasValue);
+                clearButton.tabIndex = hasValue ? 0 : -1;
+            }
+        }
+
+        input.addEventListener('input', function () {
+            window.clearTimeout(timer);
+            timer = window.setTimeout(apply, 90);
+        });
+
+        input.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter') {
+                /* never submit an enclosing form just for filtering */
+                event.preventDefault();
+            }
+            else if (event.key === 'Escape' && input.value) {
+                input.value = '';
+                apply();
             }
         });
 
-        if (emptyRow) {
-            emptyRow.classList.toggle('d-none', visibleCount !== 0);
-        }
-
-        if (countElement) {
-            countElement.textContent = visibleCount;
-        }
-
         if (clearButton) {
-            clearButton.classList.toggle('is-visible', Boolean(searchInput.value));
+            clearButton.addEventListener('click', function () {
+                input.value = '';
+                apply();
+                input.focus();
+            });
         }
-    }
 
-    searchInput.addEventListener('input', updateSearch);
+        apply();
+    });
+});
 
-    if (clearButton) {
-        clearButton.addEventListener('click', function () {
-            searchInput.value = '';
-            searchInput.focus();
-            updateSearch();
+
+/* =========================================================
+   TABLE ACCESSIBILITY
+
+   Stacked tables use display:block/grid, which makes some
+   browsers drop the table semantics. Restore them with ARIA.
+   ========================================================= */
+
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('table.table-stack').forEach(function (table) {
+        table.setAttribute('role', 'table');
+
+        table.querySelectorAll('thead, tbody').forEach(function (group) {
+            group.setAttribute('role', 'rowgroup');
         });
-    }
 
-    updateSearch();
+        table.querySelectorAll('tr').forEach(function (row) {
+            row.setAttribute('role', 'row');
+        });
+
+        table.querySelectorAll('th').forEach(function (cell) {
+            cell.setAttribute('role', 'columnheader');
+        });
+
+        table.querySelectorAll('td').forEach(function (cell) {
+            cell.setAttribute('role', 'cell');
+        });
+    });
 });
 
 
 /* =========================================================
    FORM SUBMIT FEEDBACK
+   <form data-show-loading> ... <button type="submit">
    ========================================================= */
 
 document.addEventListener('submit', function (event) {
     const form = event.target.closest('form[data-show-loading]');
 
-    if (!form) {
+    if (!form || event.defaultPrevented) {
         return;
     }
 
@@ -550,6 +617,20 @@ document.addEventListener('submit', function (event) {
     button.innerHTML = '<i class="fa fa-spinner fa-spin"></i> در حال پردازش...';
 });
 
+/* Back/forward cache restores the page with the button still disabled */
+window.addEventListener('pageshow', function (event) {
+    if (!event.persisted) {
+        return;
+    }
+
+    document
+        .querySelectorAll('form[data-show-loading] [type="submit"][data-original-html]')
+        .forEach(function (button) {
+            button.innerHTML = button.dataset.originalHtml;
+            button.disabled = false;
+        });
+});
+
 
 /* =========================================================
    REFRESH PAGE
@@ -558,3 +639,114 @@ document.addEventListener('submit', function (event) {
 function refreshPage() {
     window.location.reload();
 }
+
+
+/* =========================================================
+   MOBILE NAVIGATION DRAWER
+
+   Works with _AdminLayout.cshtml:
+     [data-nav-toggle]  hamburger button (aria-controls = sidebar id)
+     [data-nav-close]   close button and backdrop
+   ========================================================= */
+
+document.addEventListener('DOMContentLoaded', function () {
+    const toggle = document.querySelector('[data-nav-toggle]');
+    const sidebar = document.getElementById('adminSidebar');
+
+    if (!toggle || !sidebar) {
+        return;
+    }
+
+    const desktop = window.matchMedia('(min-width: 992px)');
+    const body = document.body;
+
+    function isOpen() {
+        return body.classList.contains('nav-open');
+    }
+
+    function focusables() {
+        return Array.from(sidebar.querySelectorAll('a[href], button:not([disabled])'))
+            .filter(function (el) { return el.offsetParent !== null; });
+    }
+
+    function setOpen(open, restoreFocus) {
+        body.classList.toggle('nav-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'بستن منو' : 'باز کردن منو');
+
+        if (open) {
+            const items = focusables();
+
+            if (items.length) {
+                /* wait one frame: the drawer is still visibility:hidden until the class applies */
+                window.requestAnimationFrame(function () { items[0].focus(); });
+            }
+        }
+        else if (restoreFocus) {
+            toggle.focus();
+        }
+    }
+
+    toggle.addEventListener('click', function () {
+        setOpen(!isOpen(), false);
+    });
+
+    document.addEventListener('click', function (event) {
+        if (!isOpen()) {
+            return;
+        }
+
+        if (event.target.closest('[data-nav-close]')) {
+            setOpen(false, true);
+        }
+        else if (event.target.closest('#adminSidebar a')) {
+            setOpen(false, false);
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (!isOpen()) {
+            return;
+        }
+
+        if (event.key === 'Escape') {
+            setOpen(false, true);
+            return;
+        }
+
+        /* keep Tab inside the open drawer */
+        if (event.key === 'Tab') {
+            const items = focusables();
+
+            if (!items.length) {
+                return;
+            }
+
+            const first = items[0];
+            const last = items[items.length - 1];
+
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            }
+            else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        }
+    });
+
+    /* Rotating a tablet / resizing to desktop must not leave the page scroll-locked */
+    function onBreakpoint(event) {
+        if (event.matches && isOpen()) {
+            setOpen(false, false);
+        }
+    }
+
+    if (desktop.addEventListener) {
+        desktop.addEventListener('change', onBreakpoint);
+    }
+    else {
+        desktop.addListener(onBreakpoint);
+    }
+});

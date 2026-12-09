@@ -36,7 +36,9 @@ namespace Ghafar_Tajhiz.Component
                         ProductId = p.ProductId,
                         ProductName = p.ProductName,
                         ImageUrl = p.ImageUrl,
-                        Price = p.Price
+                        Price = p.Price,
+                        StockQuantity = p.StockQuantity,
+                        IsAvailable = p.IsAvailable
                     }).ToList()
                 })
                 .ToList();

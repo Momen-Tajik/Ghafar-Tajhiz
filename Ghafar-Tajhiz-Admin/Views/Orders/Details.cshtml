@@ -299,6 +299,43 @@
 
         </div>
 
+        <!-- Payer Card Last Four -->
+
+        <div class="detail-item">
+
+            <div class="label">
+                چهار رقم آخر کارت پرداخت‌کننده
+            </div>
+
+            <div class="value" dir="ltr">
+
+                @(string.IsNullOrWhiteSpace(Model.PayerCardLastFour)
+                    ? "-"
+                    : "•••• " + Model.PayerCardLastFour)
+
+            </div>
+
+        </div>
+
+
+        <!-- Bank Tracking Code -->
+
+        <div class="detail-item">
+
+            <div class="label">
+                کد پیگیری بانکی
+            </div>
+
+            <div class="value" dir="ltr">
+
+                @(string.IsNullOrWhiteSpace(Model.BankTrackingCode)
+                    ? "-"
+                    : Model.BankTrackingCode)
+
+            </div>
+
+        </div>
+
     </div>
 
 
