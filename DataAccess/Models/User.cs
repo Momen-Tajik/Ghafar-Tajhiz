@@ -11,5 +11,7 @@ namespace DataAccess.Models
     {
         public string? FullName { get; set; }
         public ICollection<Comment> Comments { get; set; } = new List<Comment>();
+
+        public ICollection<FavoriteProduct> FavoriteProducts { get; set; } = new List<FavoriteProduct>();
     }
 }

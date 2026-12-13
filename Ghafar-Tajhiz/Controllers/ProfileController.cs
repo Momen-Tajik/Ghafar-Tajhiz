@@ -1,4 +1,5 @@
-﻿using BusinessLogic.ProfileServices;
+﻿using BusinessLogic.FavoriteServices;
+using BusinessLogic.ProfileServices;
 using BusinessLogic.ProfileServices.Models;
 using DataAccess.Enums;
 using DataAccess.Models;
@@ -14,13 +15,16 @@ namespace Ghafar_Tajhiz.Controllers
     {
         private readonly ProfileService _profileService;
         private readonly UserManager<User> _userManager;
+        private readonly FavoriteService _favoriteService;
 
         public ProfileController(
             ProfileService profileService,
-            UserManager<User> userManager)
+            UserManager<User> userManager,
+            FavoriteService favoriteService)
         {
             _profileService = profileService;
             _userManager = userManager;
+            _favoriteService = favoriteService;
         }
 
         [HttpGet]
@@ -83,6 +87,20 @@ namespace Ghafar_Tajhiz.Controllers
                 "رسید جدید با موفقیت ارسال شد و در انتظار بررسی است.";
 
             return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Favorites()
+        {
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user == null)
+                return Challenge();
+
+            var favorites =
+                await _favoriteService.GetFavoriteProducts(user.Id);
+
+            return View(favorites);
         }
     }
 }

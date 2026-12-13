@@ -38,6 +38,14 @@
                 @Model.ProductName
             </h2>
 
+            <partial name="~/Views/Shared/_FavoriteButton.cshtml"
+                     model="new FavoriteButtonViewModel
+                         {
+                             ProductId = Model.ProductId,
+                             IsFavorite = ViewBag.IsFavorite is bool favorite && favorite,
+                             IsAuthenticated = User.Identity?.IsAuthenticated == true
+                         }" />
+
         </div>
 
     </div>

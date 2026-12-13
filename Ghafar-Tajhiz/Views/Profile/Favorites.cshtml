@@ -1,0 +1,151 @@
+﻿@using DataAccess.Models
+@using Ghafar_Tajhiz.ViewModels
+
+@model IReadOnlyList<Product>
+
+@{
+    ViewData["Title"] = "علاقه‌مندی‌های من";
+}
+
+<main class="product-list-page favorites-page">
+
+    <!-- Header -->
+
+    <section class="product-list-header">
+
+        <div>
+
+            <span class="product-list-eyebrow">
+                حساب کاربری
+            </span>
+
+            <h1>
+                علاقه‌مندی‌های من
+            </h1>
+
+            <p>
+                محصولاتی که ذخیره کرده‌اید در این قسمت قرار دارند.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="products-empty">
+
+            <div class="products-empty-icon">
+                <i class="fa fa-heart-o"></i>
+            </div>
+
+            <h2>
+                هنوز محصولی ذخیره نکرده‌اید
+            </h2>
+
+            <p>
+                محصولات موردعلاقه خود را با انتخاب آیکون قلب ذخیره کنید.
+            </p>
+
+            <a asp-controller="Product"
+               asp-action="ProductList"
+               class="products-empty-btn">
+
+                مشاهده محصولات
+
+            </a>
+
+        </div>
+    }
+    else
+    {
+        <div class="products-grid">
+
+            @foreach (var item in Model)
+            {
+                <article class="product-card"
+                         data-favorite-item>
+
+                    <!-- Product Image -->
+
+                    <a asp-controller="Product"
+                       asp-action="Index"
+                       asp-route-id="@item.ProductId"
+                       class="product-card-image-link">
+
+                        @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                        {
+                            <img class="product-card-image"
+                                 src="/api/FileUpload/GetFile?filename=@Uri.EscapeDataString(item.ImageUrl)"
+                                 alt="@item.ProductName"
+                                 loading="lazy" />
+                        }
+                        else
+                        {
+                            <div class="product-card-image-empty">
+
+                                <i class="fa fa-image"></i>
+
+                                <span>
+                                    بدون تصویر
+                                </span>
+
+                            </div>
+                        }
+
+                    </a>
+
+
+                    <!-- Product Information -->
+
+                    <div class="product-card-body">
+
+                        <div class="product-card-title-row">
+
+                            <h2>
+                                @item.ProductName
+                            </h2>
+
+                            <partial name="~/Views/Shared/_FavoriteButton.cshtml"
+                                     model="new FavoriteButtonViewModel
+                                     {
+                                         ProductId = item.ProductId,
+                                         IsFavorite = true,
+                                         IsAuthenticated = true
+                                     }" />
+
+                        </div>
+
+
+                        <div class="product-card-price">
+
+                            <span>
+                                قیمت
+                            </span>
+
+                            <strong>
+                                @item.Price.ToString("N0")
+                                تومان
+                            </strong>
+
+                        </div>
+
+
+                        <partial name="~/Views/Shared/_ProductCardActions.cshtml"
+                                 model="new ProductCardActionsViewModel
+                                 {
+                                     ProductId = item.ProductId,
+                                     StockQuantity = item.StockQuantity,
+                                     IsAvailable = item.IsAvailable
+                                 }" />
+
+                    </div>
+
+                </article>
+            }
+
+        </div>
+    }
+
+</main>

@@ -1,5 +1,6 @@
 ﻿@using BusinessLogic.ProductServices
 @using Ghafar_Tajhiz.ViewModels
+@using System.Collections.Generic
 @model IEnumerable<ProductDto>
 @inject IConfiguration Configuration
 
@@ -11,6 +12,13 @@
 
     string search = ViewBag.Search ?? string.Empty;
     string currentSort = ViewBag.Sort ?? "newest";
+
+    var favoriteProductIds =
+        ViewBag.FavoriteProductIds as HashSet<int>
+        ?? new HashSet<int>();
+
+    var isAuthenticated =
+        User.Identity?.IsAuthenticated == true;
 
     int startPage = Math.Max(1, currentPage - 2);
     int endPage = Math.Min(totalPages, currentPage + 2);
@@ -282,6 +290,15 @@
                                 <h2>
                                     @item.ProductName
                                 </h2>
+
+
+                                <partial name="~/Views/Shared/_FavoriteButton.cshtml"
+                                         model="new FavoriteButtonViewModel
+                                 {
+                                     ProductId = item.ProductId,
+                                     IsFavorite = favoriteProductIds.Contains(item.ProductId),
+                                     IsAuthenticated = isAuthenticated
+                                 }" />
 
 
                                 <button type="button"

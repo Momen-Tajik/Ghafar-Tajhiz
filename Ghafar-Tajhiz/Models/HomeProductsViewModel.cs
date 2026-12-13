@@ -29,5 +29,7 @@
         public int StockQuantity { get; init; }
 
         public bool IsAvailable { get; init; } = true;
+
+        public bool IsFavorite { get; init; }
     }
 }

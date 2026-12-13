@@ -2,6 +2,7 @@ using BusinessLogic.BasketItemServices;
 using BusinessLogic.BasketServices;
 using BusinessLogic.CategoryServices;
 using BusinessLogic.CommentServices;
+using BusinessLogic.FavoriteServices;
 using BusinessLogic.FileUpload;
 using BusinessLogic.ProductServices;
 using BusinessLogic.ProfileServices;
@@ -49,6 +50,7 @@ builder.Services.AddScoped<BasketService>();
 builder.Services.AddScoped<BasketItemService>();
 builder.Services.AddScoped<CommentService>();
 builder.Services.AddScoped<ProfileService>();
+builder.Services.AddScoped<FavoriteService>();
 
 var storagePath =
     FileStoragePath.Resolve(

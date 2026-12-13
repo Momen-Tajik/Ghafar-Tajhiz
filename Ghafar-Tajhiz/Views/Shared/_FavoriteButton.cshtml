@@ -1,0 +1,25 @@
+﻿@using Ghafar_Tajhiz.ViewModels
+@model FavoriteButtonViewModel
+
+<button type="button"
+        class="favorite-toggle-btn @(Model.IsFavorite ? "is-favorite" : "")"
+        data-favorite-toggle
+        data-product-id="@Model.ProductId"
+        data-is-favorite="@Model.IsFavorite.ToString().ToLowerInvariant()"
+        data-is-authenticated="@Model.IsAuthenticated.ToString().ToLowerInvariant()"
+        aria-pressed="@Model.IsFavorite.ToString().ToLowerInvariant()"
+        aria-label="@(Model.IsFavorite
+            ? "حذف از علاقه‌مندی‌ها"
+            : "افزودن به علاقه‌مندی‌ها")"
+        title="@(Model.IsFavorite
+            ? "حذف از علاقه‌مندی‌ها"
+            : "افزودن به علاقه‌مندی‌ها")">
+
+    <i class="fa @(Model.IsFavorite ? "fa-heart" : "fa-heart-o")"
+       aria-hidden="true"></i>
+
+    <span class="sr-only">
+        علاقه‌مندی
+    </span>
+
+</button>

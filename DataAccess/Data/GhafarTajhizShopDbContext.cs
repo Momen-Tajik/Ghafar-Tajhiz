@@ -23,7 +23,9 @@ namespace DataAccess.Data
 
         public DbSet<Comment> Comments { get; set; }
 
-        
+        public DbSet<FavoriteProduct> FavoriteProducts { get; set; }
+
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -76,6 +78,29 @@ namespace DataAccess.Data
                 .WithMany()
                 .HasForeignKey(b => b.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+
+            modelBuilder.Entity<FavoriteProduct>(entity =>
+            {
+                // Composite Primary Key
+                entity.HasKey(f => new
+                {
+                    f.UserId,
+                    f.ProductId
+                });
+
+                // User Relationship
+                entity.HasOne(f => f.User)
+                    .WithMany(u => u.FavoriteProducts)
+                    .HasForeignKey(f => f.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                // Product Relationship
+                entity.HasOne(f => f.Product)
+                    .WithMany(p => p.FavoriteProducts)
+                    .HasForeignKey(f => f.ProductId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
         }
     }
     

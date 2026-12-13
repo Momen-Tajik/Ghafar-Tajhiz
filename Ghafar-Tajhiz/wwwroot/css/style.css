@@ -6433,3 +6433,75 @@ summary:focus-visible {
             transform: none;
         }
 }
+
+
+/* =========================================================
+   FAVORITE BUTTON
+========================================================= */
+
+.favorite-toggle-btn {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 0;
+    margin: 0;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 50%;
+    color: #8a8398;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+
+    .favorite-toggle-btn i {
+        font-size: 16px;
+        line-height: 1;
+        transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+
+    /* Hover */
+
+    .favorite-toggle-btn:hover {
+        background: #fff1f3;
+        border-color: #ffc0ca;
+        color: #e53950;
+        transform: scale(1.08);
+    }
+
+
+    /* Active Favorite */
+
+    .favorite-toggle-btn.is-favorite {
+        background: #fff0f2;
+        border-color: #ffc0ca;
+        color: #e53950;
+    }
+
+
+        .favorite-toggle-btn.is-favorite i {
+            color: #e53950;
+        }
+
+
+    /* Disabled */
+
+    .favorite-toggle-btn:disabled {
+        opacity: 0.6;
+        cursor: wait;
+        transform: none;
+    }
+
+
+    /* Focus */
+
+    .favorite-toggle-btn:focus-visible {
+        outline: 3px solid rgba(229, 57, 80, 0.25);
+        outline-offset: 3px;
+    }

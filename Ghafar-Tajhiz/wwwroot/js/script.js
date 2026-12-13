@@ -635,6 +635,312 @@ function initializeProductCards() {
 
 
 /* =========================================================
+   FAVORITE PRODUCTS
+========================================================= */
+
+
+// =====================================================
+// Login Alert
+// =====================================================
+
+function showFavoriteLoginRequired() {
+
+    Swal.fire({
+
+        title: "نیاز به ورود",
+
+        text:
+            "برای افزودن محصولات به علاقه‌مندی‌ها ابتدا وارد حساب کاربری خود شوید.",
+
+        icon: "info",
+
+        showCancelButton: true,
+
+        confirmButtonText: "ورود / ثبت نام",
+
+        cancelButtonText: "بعداً",
+
+        reverseButtons: true
+
+    }).then(result => {
+
+        if (result.isConfirmed) {
+
+            window.location.href = "/Account/Login";
+
+        }
+
+    });
+}
+
+
+
+// =====================================================
+// Update Favorite Button
+// =====================================================
+
+function updateFavoriteButton(button, isFavorite) {
+
+    button.dataset.isFavorite =
+        isFavorite ? "true" : "false";
+
+
+    button.classList.toggle(
+        "is-favorite",
+        isFavorite
+    );
+
+
+    const icon =
+        button.querySelector("i");
+
+
+    if (icon) {
+
+        icon.classList.toggle(
+            "fa-heart",
+            isFavorite
+        );
+
+        icon.classList.toggle(
+            "fa-heart-o",
+            !isFavorite
+        );
+
+    }
+
+
+    button.setAttribute(
+        "aria-pressed",
+        String(isFavorite)
+    );
+
+
+    const label = isFavorite
+        ? "حذف از علاقه‌مندی‌ها"
+        : "افزودن به علاقه‌مندی‌ها";
+
+
+    button.setAttribute("aria-label", label);
+
+    button.title = label;
+}
+
+
+
+// =====================================================
+// Initialize Favorite Buttons
+// =====================================================
+
+function initializeFavoriteButtons() {
+
+    // Event Delegation:
+    // برای کارت‌های صفحه اصلی، محصولات و اسلایدر Owl
+
+    document.addEventListener("click", async function (event) {
+
+        const button =
+            event.target.closest("[data-favorite-toggle]");
+
+
+        if (!button) {
+            return;
+        }
+
+
+        event.preventDefault();
+
+        event.stopPropagation();
+
+
+        if (button.disabled) {
+            return;
+        }
+
+
+        // Authentication Check
+
+        if (button.dataset.isAuthenticated !== "true") {
+
+            showFavoriteLoginRequired();
+
+            return;
+        }
+
+
+        const productId =
+            Number(button.dataset.productId);
+
+
+        if (!productId || productId <= 0) {
+
+            showFailAlert(
+                "خطا",
+                "محصول نامعتبر است."
+            );
+
+            return;
+        }
+
+
+        // Anti Forgery Token
+
+        const token =
+            getAntiForgeryToken();
+
+
+        if (!token) {
+
+            showFailAlert(
+                "خطا",
+                "توکن امنیتی یافت نشد."
+            );
+
+            return;
+        }
+
+
+        button.disabled = true;
+
+
+        try {
+
+            const response =
+                await fetch("/Favorite/Toggle", {
+
+                    method: "POST",
+
+                    headers: {
+
+                        "Content-Type": "application/json",
+
+                        "RequestVerificationToken": token,
+
+                        "X-Requested-With": "XMLHttpRequest"
+
+                    },
+
+                    body: JSON.stringify({
+
+                        productId: productId
+
+                    })
+
+                });
+
+
+            // Session Expired / Unauthorized
+
+            if (response.status === 401) {
+
+                showFavoriteLoginRequired();
+
+                return;
+            }
+
+
+            const data =
+                await parseResponse(response);
+
+
+            if (!data.res) {
+
+                showFailAlert(
+                    "خطا",
+                    data.msg || "تغییر علاقه‌مندی انجام نشد."
+                );
+
+                return;
+            }
+
+
+            // Update all buttons of this product
+            // in the current page.
+
+            const matchingButtons =
+                document.querySelectorAll(
+                    `[data-favorite-toggle][data-product-id="${productId}"]`
+                );
+
+
+            matchingButtons.forEach(item => {
+
+                updateFavoriteButton(
+                    item,
+                    data.isFavorite
+                );
+
+            });
+
+
+            // Remove card from Favorites page
+
+            const favoritePageCard =
+                button.closest("[data-favorite-item]");
+
+
+            if (favoritePageCard && !data.isFavorite) {
+
+                favoritePageCard.remove();
+
+
+                // Last favorite removed
+
+                if (!document.querySelector("[data-favorite-item]")) {
+
+                    await Swal.fire({
+
+                        title: "انجام شد",
+
+                        text: data.msg,
+
+                        icon: "success",
+
+                        timer: 1000,
+
+                        showConfirmButton: false
+
+                    });
+
+                    window.location.reload();
+
+                    return;
+                }
+
+            }
+
+
+            showSuccessAlert(
+                "",
+                data.msg
+            );
+
+        }
+        catch (error) {
+
+            console.error(
+                "ToggleFavorite Error:",
+                error
+            );
+
+
+            showFailAlert(
+                "خطا",
+                error?.msg || "خطا در ثبت علاقه‌مندی."
+            );
+
+        }
+        finally {
+
+            button.disabled = false;
+
+        }
+
+    });
+
+}
+
+/* =========================================================
    PASSWORD
 ========================================================= */
 
@@ -1720,6 +2026,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     initializeProductCards();
 
+    initializeFavoriteButtons();
+
     initializePasswordToggle();
 
     initializeProductModal();
@@ -1731,4 +2039,5 @@ document.addEventListener("DOMContentLoaded", function () {
     showLoginError();
 
     updateCartBadge();
+
 });

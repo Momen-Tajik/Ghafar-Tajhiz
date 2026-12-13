@@ -2,6 +2,8 @@
 @using System.Globalization
 @using System.Text.Json
 @using System.Collections.Generic
+@using Ghafar_Tajhiz.ViewModels
+@using Ghafar_Tajhiz.Models
 
 @model Product
 
@@ -87,6 +89,11 @@
 
     var hasStock = Model.StockQuantity > 0;
     var commentCount = Model.Comments?.Count() ?? 0;
+
+
+
+    var isFavorite =
+    ViewBag.IsFavorite is bool favorite && favorite;
 
     // مقدار عددی بدون وابستگی به culture (برای JS)
     var priceForJs = Model.Price.ToString("0.##", CultureInfo.InvariantCulture);
@@ -177,9 +184,21 @@
                     محصول
                 </span>
 
-                <h1>
-                    @Model.ProductName
-                </h1>
+                <div class="product-heading-row">
+
+                    <h1>
+                        @Model.ProductName
+                    </h1>
+
+                    <partial name="~/Views/Shared/_FavoriteButton.cshtml"
+                             model="new FavoriteButtonViewModel
+                 {
+                     ProductId = Model.ProductId,
+                     IsFavorite = isFavorite,
+                     IsAuthenticated = User.Identity?.IsAuthenticated == true
+                 }" />
+
+                </div>
 
             </div>
 

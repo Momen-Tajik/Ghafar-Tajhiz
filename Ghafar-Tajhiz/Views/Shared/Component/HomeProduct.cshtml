@@ -37,6 +37,14 @@
                                 <div class="productsInfoHeader">
                                     <h5>@item.ProductName</h5>
 
+                                    <partial name="~/Views/Shared/_FavoriteButton.cshtml"
+                                             model="new FavoriteButtonViewModel
+                                             {
+                                                 ProductId = item.ProductId,
+                                                 IsFavorite = item.IsFavorite,
+                                                 IsAuthenticated = User.Identity?.IsAuthenticated == true
+                                             }" />
+
                                     <button type="button"
                                             class="openModal"
                                             data-product-id="@item.ProductId"
