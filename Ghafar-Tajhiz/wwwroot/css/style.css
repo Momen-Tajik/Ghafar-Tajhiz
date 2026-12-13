@@ -2714,44 +2714,86 @@ summary:focus-visible {
 
 
 
-/* ================= PAYMENT INFORMATION ================= */
+/* =========================================================
+   CART PAYMENT INFORMATION
+   اطلاعات پرداخت فروشگاه در بالای صفحه سبد خرید
+   ========================================================= */
 
 .payment-info-box {
     width: 100%;
     min-width: 0;
-    padding: 18px;
-    margin: 20px 0;
-    background: #faf8fe;
-    border: 1px solid #ece8f3;
-    border-radius: 16px;
+    padding: 22px;
+    margin: 0 0 25px;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
 }
 
-    .payment-info-box h3 {
-        margin: 0 0 16px;
-        color: #2b2340;
-        font-size: 16px;
-        font-weight: 700;
+.payment-info-box--top {
+    box-sizing: border-box;
+}
+
+.payment-info-top-header {
+    margin-bottom: 20px;
+}
+
+    .payment-info-top-header h2 {
+        margin: 0 0 6px;
+        color: var(--text);
+        font-size: 18px;
+        font-weight: 800;
     }
 
+    .payment-info-top-header p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.9;
+    }
+
+.payment-info-top-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: stretch;
+}
+
+.payment-info-top-main {
+    display: flex;
+    min-width: 0;
+}
+
 .payment-card-number {
+    width: 100%;
+    min-width: 0;
+    min-height: 170px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
-    min-width: 0;
-    padding: 16px;
-    background: #2b2340;
-    border-radius: 12px;
+    justify-content: center;
+    gap: 9px;
+    padding: 20px;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--dark) 0%, var(--dark-2) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-md);
     color: #fff;
     text-align: center;
-    overflow: hidden;
 }
+
+    .payment-card-number > span {
+        color: #e9e5f5;
+        font-size: 13px;
+    }
 
     .payment-card-number strong {
         max-width: 100%;
         color: #ffb09d;
-        font-size: clamp(14px, 3.5vw, 19px);
-        letter-spacing: clamp(1px, 0.5vw, 2px);
+        font-size: clamp(15px, 2vw, 21px);
+        font-weight: 800;
+        letter-spacing: clamp(1px, 0.4vw, 2px);
+        line-height: 1.8;
         direction: ltr;
         overflow-wrap: anywhere;
     }
@@ -2762,36 +2804,116 @@ summary:focus-visible {
     }
 
 .payment-conditions {
-    margin-top: 18px;
+    min-width: 0;
+    height: 100%;
+    padding: 18px 20px;
+    margin: 0;
+    background: var(--tint);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-sizing: border-box;
 }
 
     .payment-conditions h4 {
         margin: 0 0 10px;
-        color: #2b2340;
+        color: var(--text);
         font-size: 14px;
+        font-weight: 800;
     }
 
     .payment-conditions ul {
-        padding-right: 20px;
         margin: 0;
+        padding-right: 20px;
     }
 
     .payment-conditions li {
         margin-bottom: 7px;
-        color: #5f5976;
+        color: var(--text-soft);
         font-size: 12px;
         line-height: 2;
         overflow-wrap: anywhere;
     }
 
+        .payment-conditions li:last-child {
+            margin-bottom: 0;
+        }
 
-/* ================= RESUBMIT RECEIPT ================= */
+/* Checkout form sections */
+.cart-form-section {
+    margin-bottom: 22px;
+}
+
+    .cart-form-section h3 {
+        margin: 0 0 14px;
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 800;
+    }
+
+@media (max-width: 768px) {
+    .payment-info-top-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .payment-card-number {
+        min-height: 145px;
+    }
+}
+
+@media (max-width: 600px) {
+    .payment-info-box {
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 16px;
+    }
+
+    .payment-info-top-header {
+        margin-bottom: 15px;
+    }
+
+        .payment-info-top-header h2 {
+            font-size: 16px;
+        }
+
+        .payment-info-top-header p {
+            font-size: 12px;
+        }
+
+    .payment-card-number {
+        min-height: 135px;
+        padding: 16px 10px;
+    }
+
+        .payment-card-number strong {
+            font-size: clamp(14px, 4vw, 17px);
+            letter-spacing: 1px;
+        }
+
+    .payment-conditions {
+        padding: 15px;
+    }
+}
+
+@media (max-width: 380px) {
+    .payment-info-box {
+        padding: 12px;
+    }
+
+    .payment-card-number strong {
+        font-size: 14px;
+        letter-spacing: 0.5px;
+    }
+}
+
+/* =========================================================
+   RESUBMIT RECEIPT
+   ========================================================= */
 
 .resubmit-form {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 12px;
-    align-items: end;
+    align-items: center;
     width: 100%;
     margin: 0;
 }
@@ -2818,7 +2940,7 @@ summary:focus-visible {
 }
 
     .resubmit-field label {
-        color: #2b2340;
+        color: var(--text);
         font-size: 12px;
         font-weight: 700;
     }
@@ -2828,10 +2950,10 @@ summary:focus-visible {
         min-width: 0;
         min-height: 46px;
         padding: 10px 13px;
-        border: 1.5px solid #ddd6ea;
+        border: 1.5px solid var(--border-dark);
         border-radius: 12px;
         background: #fff;
-        color: #2b2340;
+        color: var(--text);
         font-family: inherit;
         font-size: 13px;
         outline: none;
@@ -2839,15 +2961,11 @@ summary:focus-visible {
     }
 
         .resubmit-field input:focus {
-            border-color: #ff6b4a;
+            border-color: var(--brand);
             box-shadow: 0 0 0 3px rgba(255, 107, 74, 0.12);
         }
 
-
-/* ================= TABLET ================= */
-
 @media (max-width: 767px) {
-
     .resubmit-form {
         grid-template-columns: minmax(0, 1fr);
         align-items: stretch;
@@ -2858,61 +2976,23 @@ summary:focus-visible {
     }
 }
 
-
-/* ================= MOBILE ================= */
-
 @media (max-width: 600px) {
-
-    .payment-info-box {
-        padding: 14px;
-        margin: 16px 0;
-        border-radius: 14px;
-    }
-
-        .payment-info-box h3 {
-            font-size: 15px;
-        }
-
-    .payment-card-number {
-        padding: 14px 10px;
-    }
-
-        .payment-card-number strong {
-            font-size: clamp(14px, 4vw, 17px);
-            letter-spacing: 1px;
-        }
-
     .resubmit-payment-fields {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .resubmit-field input {
-        min-height: 48px;
-    }
-
+    .resubmit-field input,
     .resubmit-btn {
         min-height: 48px;
     }
 }
 
-
-/* ================= SMALL MOBILE ================= */
-
 @media (max-width: 380px) {
-
-    .payment-info-box {
-        padding: 12px;
-    }
-
-    .payment-card-number strong {
-        font-size: 14px;
-        letter-spacing: 0.5px;
-    }
-
     .resubmit-payment-fields {
         gap: 10px;
     }
 }
+
 /* ---------- Checkout box ---------- */
 .cart-summary {
     padding: 22px;
@@ -3604,13 +3684,7 @@ summary:focus-visible {
     font-size: 13px;
 }
 
-.resubmit-form {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 12px;
-    align-items: center;
-    margin: 0;
-}
+
 
 .receipt-upload-group {
     min-width: 0;
@@ -5550,14 +5624,6 @@ summary:focus-visible {
         grid-column: auto;
     }
 
-    .resubmit-form {
-        grid-template-columns: 1fr;
-    }
-
-    .resubmit-btn {
-        width: 100%;
-    }
-
     .order-item {
         grid-template-columns: 1fr 1fr;
         gap: 12px 15px;
@@ -6434,10 +6500,9 @@ summary:focus-visible {
         }
 }
 
-
 /* =========================================================
    FAVORITE BUTTON
-========================================================= */
+   ========================================================= */
 
 .favorite-toggle-btn {
     width: 36px;
@@ -6458,15 +6523,11 @@ summary:focus-visible {
     transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
-
     .favorite-toggle-btn i {
         font-size: 16px;
         line-height: 1;
         transition: color 0.2s ease, transform 0.2s ease;
     }
-
-
-    /* Hover */
 
     .favorite-toggle-btn:hover {
         background: #fff1f3;
@@ -6475,31 +6536,21 @@ summary:focus-visible {
         transform: scale(1.08);
     }
 
-
-    /* Active Favorite */
-
     .favorite-toggle-btn.is-favorite {
         background: #fff0f2;
         border-color: #ffc0ca;
         color: #e53950;
     }
 
-
         .favorite-toggle-btn.is-favorite i {
             color: #e53950;
         }
-
-
-    /* Disabled */
 
     .favorite-toggle-btn:disabled {
         opacity: 0.6;
         cursor: wait;
         transform: none;
     }
-
-
-    /* Focus */
 
     .favorite-toggle-btn:focus-visible {
         outline: 3px solid rgba(229, 57, 80, 0.25);
