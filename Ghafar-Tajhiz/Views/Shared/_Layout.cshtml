@@ -4,8 +4,18 @@
 @using Microsoft.AspNetCore.Identity
 @inject IConfiguration Configuration
 @inject SignInManager<User> SignInManager
-
+@inject UserManager<User> UserManager
 @{
+
+
+    var currentUser = SignInManager.IsSignedIn(User)
+        ? await UserManager.GetUserAsync(User)
+        : null;
+
+    var currentUserName = !string.IsNullOrWhiteSpace(currentUser?.FullName)
+        ? currentUser.FullName
+        : currentUser?.PhoneNumber ?? "پروفایل";
+
     // SEO settings
     var seoSiteName = Configuration["Seo:SiteName"] ?? "غفار تجهیز";
     var configuredSiteUrl = Configuration["Seo:SiteUrl"]?.TrimEnd('/');
@@ -44,7 +54,13 @@
     var routeController =
         ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
 
-    var privateControllers = new[] { "Account", "Profile", "Order" };
+    var privateControllers = new[]
+    {
+        "Account",
+        "Profile",
+        "Order",
+        "Settings"
+    };
 
     var defaultRobots = privateControllers.Contains(
         routeController,
@@ -363,7 +379,7 @@
                                             aria-expanded="false"
                                             aria-controls="profileMenu">
                                         <i class="fa fa-user nav-icon" aria-hidden="true"></i>
-                                        <span>پروفایل</span>
+                                        <span><span>@currentUserName</span></span>
                                         <i class="fa fa-angle-down nav-caret" aria-hidden="true"></i>
                                     </button>
 
@@ -371,11 +387,11 @@
                                         <ul class="nav-dropdown-inner">
                                             <li>
                                                 <a asp-controller="Profile"
-                                                   asp-action="Index"
+                                                   asp-action="Orders"
                                                    class="nav-dropdown-item"
                                                    rel="nofollow">
                                                     <span class="nav-dropdown-icon"><i class="fa fa-id-card-o" aria-hidden="true"></i></span>
-                                                    <span>پروفایل و سفارش‌ها</span>
+                                                    <span> سفارش‌ها </span>
                                                 </a>
 
 
@@ -394,6 +410,23 @@
 
                                                     <span>
                                                         علاقه‌مندی‌های من
+                                                    </span>
+
+                                                </a>
+                                            </li>
+
+                                            <li>
+                                                <a asp-controller="Settings"
+                                                   asp-action="Setting"
+                                                   class="nav-dropdown-item"
+                                                   rel="nofollow">
+
+                                                    <span class="nav-dropdown-icon">
+                                                        <i class="fa fa-cog" aria-hidden="true"></i>
+                                                    </span>
+
+                                                    <span>
+                                                        تنظیمات حساب
                                                     </span>
 
                                                 </a>

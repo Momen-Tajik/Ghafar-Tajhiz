@@ -1,17 +1,19 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.ComponentModel.DataAnnotations;
 
 namespace DataAccess.Models
 {
-    public class User:IdentityUser<int>
+    public class User : IdentityUser<int>
     {
         public string? FullName { get; set; }
-        public ICollection<Comment> Comments { get; set; } = new List<Comment>();
 
-        public ICollection<FavoriteProduct> FavoriteProducts { get; set; } = new List<FavoriteProduct>();
+        [StringLength(500)]
+        public string? DefaultAddress { get; set; }
+
+        public ICollection<Comment> Comments { get; set; }
+            = new List<Comment>();
+
+        public ICollection<FavoriteProduct> FavoriteProducts { get; set; }
+            = new List<FavoriteProduct>();
     }
 }

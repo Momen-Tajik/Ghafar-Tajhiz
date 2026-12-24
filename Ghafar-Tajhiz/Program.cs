@@ -1,3 +1,4 @@
+using BusinessLogic.AccountSettingsServices;
 using BusinessLogic.BasketItemServices;
 using BusinessLogic.BasketServices;
 using BusinessLogic.CategoryServices;
@@ -44,6 +45,7 @@ builder.Services.AddDbContext<GhafarTajhizShopDbContext>(options =>
 // Application Services
 // =====================================================
 
+builder.Services.AddScoped<AccountSettingsService>();
 builder.Services.AddScoped<CategoryService>();
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<BasketService>();

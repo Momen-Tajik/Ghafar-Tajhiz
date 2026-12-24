@@ -3,302 +3,152 @@
 @model UserProfileViewModel
 
 @{
-    ViewData["Title"] = "پروفایل";
+    ViewData["Title"] = "سفارش‌های من";
 }
 
 <div class="profile-page">
 
-    <!-- =====================================================
-         Page Header
-         ===================================================== -->
-
+    <!-- Page Header -->
     <div class="profile-page-header">
-
         <div>
-            <span class="profile-page-eyebrow">
-                حساب کاربری
-            </span>
-
-            <h1>
-                پروفایل من
-            </h1>
-
-            <p>
-                اطلاعات حساب و سفارش‌های خود را مدیریت کنید.
-            </p>
+            <span class="profile-page-eyebrow">حساب کاربری</span>
+            <h1>سفارش‌های من</h1>
+            <p>تمام سفارش‌های ثبت‌شده خود را مشاهده و وضعیت آن‌ها را پیگیری کنید.</p>
         </div>
-
     </div>
-
-
-    <!-- =====================================================
-         Dashboard
-         ===================================================== -->
 
     <div class="user-dashboard">
 
-        <!-- =================================================
-             User Information
-             ================================================= -->
-
-        <aside class="user-info">
-
-            <div class="user-card">
-
-                <div class="user-card-header">
-
-                    <div class="user-avatar">
-                        <i class="fa fa-user"></i>
-                    </div>
-
-                    <div>
-
-                        <h3>
-                            @Model.UserName
-                        </h3>
-
-                        <span>
-                            اطلاعات حساب
-                        </span>
-
-                    </div>
-
-                </div>
-
-
-                <div class="user-card-divider"></div>
-
-
-                <div class="user-detail">
-
-                    <span class="user-detail-label">
-                        نام کاربری
-                    </span>
-
-                    <strong>
-                        @Model.UserName
-                    </strong>
-
-                </div>
-
-
-                <div class="user-detail">
-
-                    <span class="user-detail-label">
-                        شماره موبایل
-                    </span>
-
-                    <strong dir="ltr">
-                        @(string.IsNullOrWhiteSpace(Model.MobileNumber)
-                            ? "ثبت نشده"
-                            : Model.MobileNumber)
-                    </strong>
-
-                </div>
-
-
-                <div class="user-detail user-detail-address">
-
-                    <span class="user-detail-label">
-                        آدرس
-                    </span>
-
-                    <strong>
-                        @(string.IsNullOrWhiteSpace(Model.Address)
-                            ? "ثبت نشده"
-                            : Model.Address)
-                    </strong>
-
-                </div>
-
-            </div>
-
-        </aside>
-
-
-        <!-- =================================================
-             Orders
-             ================================================= -->
-
         <section class="user-orders">
 
-            <!-- =============================================
-                 Section Header
-                 ============================================= -->
-
+            <!-- Section Header -->
             <div class="orders-section-header">
-
                 <div>
-
-                    <h2>
-                        سفارش‌های من
-                    </h2>
-
-                    <p>
-                        مشاهده وضعیت و جزئیات سفارش‌ها
-                    </p>
-
+                    <h2>سوابق خرید</h2>
+                    <p>مدیریت و پیگیری سفارش‌های شما</p>
                 </div>
-
             </div>
 
-
-            <!-- =============================================
-                 Search / Filter
-                 ============================================= -->
-
+            <!-- Search and Filters -->
             <div class="orders-filter-card">
 
                 <div class="filter-header">
-
                     <h3>
-                        جستجو و فیلتر سفارش‌ها
+                        <i class="fa fa-filter"></i>
+                        جستجو و فیلتر
                     </h3>
-
                 </div>
 
-
-                <form method="get"
+                <form asp-controller="Profile"
+                      asp-action="Orders"
+                      method="get"
                       class="orders-filter-form">
 
                     <div class="filter-field filter-search">
-
-                        <label for="orderSearch">
-                            جستجو
-                        </label>
+                        <label for="orderSearch">جستجوی سفارش</label>
 
                         <input id="orderSearch"
                                type="text"
                                name="search"
                                value="@Model.Search"
-                               placeholder="شماره سفارش، محصول، آدرس..." />
-
+                               placeholder="شماره سفارش، نام محصول یا آدرس..." />
                     </div>
 
-
                     <div class="filter-field">
+                        <label for="orderStatus">وضعیت سفارش</label>
 
-                        <label for="orderStatus">
-                            وضعیت
-                        </label>
-
-                        <select id="orderStatus"
-                                name="status">
+                        <select id="orderStatus" name="status">
 
                             <option value=""
-                                    selected="@(Model.Status == null
-                                        ? "selected"
-                                        : null)">
-                                همه سفارش‌ها
+                                    selected="@(Model.Status == null ? "selected" : null)">
+                                همه وضعیت‌ها
                             </option>
 
                             <option value="PendingPayment"
-                                    selected="@(Model.Status ==
-                                        BasketStatus.PendingPayment
-                                            ? "selected"
-                                            : null)">
+                                    selected="@(Model.Status == BasketStatus.PendingPayment ? "selected" : null)">
                                 در انتظار پرداخت
                             </option>
 
                             <option value="AwaitingPaymentVerification"
-                                    selected="@(Model.Status ==
-                                        BasketStatus.AwaitingPaymentVerification
-                                            ? "selected"
-                                            : null)">
+                                    selected="@(Model.Status == BasketStatus.AwaitingPaymentVerification ? "selected" : null)">
                                 در انتظار بررسی پرداخت
                             </option>
 
                             <option value="PaymentApproved"
-                                    selected="@(Model.Status ==
-                                        BasketStatus.PaymentApproved
-                                            ? "selected"
-                                            : null)">
-                                پرداخت تأیید شد
+                                    selected="@(Model.Status == BasketStatus.PaymentApproved ? "selected" : null)">
+                                پرداخت تأیید شده
                             </option>
 
                             <option value="PaymentRejected"
-                                    selected="@(Model.Status ==
-                                        BasketStatus.PaymentRejected
-                                            ? "selected"
-                                            : null)">
-                                پرداخت رد شد
+                                    selected="@(Model.Status == BasketStatus.PaymentRejected ? "selected" : null)">
+                                پرداخت رد شده
                             </option>
 
                             <option value="Shipped"
-                                    selected="@(Model.Status ==
-                                        BasketStatus.Shipped
-                                            ? "selected"
-                                            : null)">
+                                    selected="@(Model.Status == BasketStatus.Shipped ? "selected" : null)">
                                 ارسال شده
                             </option>
 
                             <option value="Cancelled"
-                                    selected="@(Model.Status ==
-                                        BasketStatus.Cancelled
-                                            ? "selected"
-                                            : null)">
+                                    selected="@(Model.Status == BasketStatus.Cancelled ? "selected" : null)">
                                 لغو شده
                             </option>
 
                         </select>
-
                     </div>
 
-
                     <div class="filter-field">
+                        <label for="orderSort">مرتب‌سازی</label>
 
-                        <label for="orderSort">
-                            مرتب‌سازی
-                        </label>
-
-                        <select id="orderSort"
-                                name="sort">
+                        <select id="orderSort" name="sort">
 
                             <option value="paiddate"
-                                    selected="@(Model.Sort == "paiddate"
-                                        ? "selected"
-                                        : null)">
+                                    selected="@(Model.Sort == "paiddate" ? "selected" : null)">
                                 جدیدترین
                             </option>
 
                             <option value="oldest"
-                                    selected="@(Model.Sort == "oldest"
-                                        ? "selected"
-                                        : null)">
+                                    selected="@(Model.Sort == "oldest" ? "selected" : null)">
                                 قدیمی‌ترین
                             </option>
 
                             <option value="status"
-                                    selected="@(Model.Sort == "status"
-                                        ? "selected"
-                                        : null)">
+                                    selected="@(Model.Sort == "status" ? "selected" : null)">
                                 بر اساس وضعیت
                             </option>
 
                         </select>
-
                     </div>
 
-
                     <div class="filter-action">
-
                         <button type="submit">
                             <i class="fa fa-search"></i>
-                            اعمال فیلتر
+                            جستجو
                         </button>
-
                     </div>
 
                 </form>
-
             </div>
 
+            <!-- Messages -->
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success" role="alert">
+                    <i class="fa fa-check-circle"></i>
+                    @TempData["Success"]
+                </div>
+            }
 
-            <!-- =============================================
-                 Empty State
-                 ============================================= -->
-            @if (Model.Orders == null ||
-            !Model.Orders.Any())
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger" role="alert">
+                    <i class="fa fa-exclamation-circle"></i>
+                    @TempData["Error"]
+                </div>
+            }
+
+            <!-- Empty State -->
+            @if (Model.Orders == null || !Model.Orders.Any())
             {
                 <div class="profile-empty-state">
 
@@ -306,215 +156,155 @@
                         <i class="fa fa-shopping-bag"></i>
                     </div>
 
-                    <h3>
-                        سفارشی پیدا نشد
-                    </h3>
+                    <h3>سفارشی پیدا نشد</h3>
 
                     <p>
-                        هنوز سفارشی با این مشخصات ثبت نشده است.
+                        هنوز سفارشی با این مشخصات ثبت نکرده‌اید.
+                        پس از ثبت سفارش، اطلاعات آن در این قسمت نمایش داده می‌شود.
                     </p>
+
+                    <a asp-controller="Home"
+                       asp-action="Index"
+                       class="btn">
+                        <i class="fa fa-shopping-cart"></i>
+                        مشاهده محصولات
+                    </a>
 
                 </div>
             }
             else
             {
-
-                <!-- =========================================
-                     Orders
-                     ========================================= -->
-
+                <!-- Orders List -->
                 <div class="orders-list">
 
                     @foreach (var order in Model.Orders)
                     {
-
                         <article class="order-card">
 
-                            <!-- =================================
-                                 Order Header
-                                 ================================= -->
-
+                            <!-- Order Header -->
                             <div class="order-header">
 
                                 <div class="order-number">
-
-                                    <span>
-                                        شماره سفارش
-                                    </span>
-
-                                    <strong>
-                                        #@order.BasketId
-                                    </strong>
-
+                                    <span>شماره سفارش</span>
+                                    <strong dir="ltr">#@order.BasketId</strong>
                                 </div>
-
 
                                 @switch (order.Status)
                                 {
                                     case BasketStatus.PendingPayment:
-
                                         <span class="order-status pending">
                                             <i class="fa fa-clock-o"></i>
                                             در انتظار پرداخت
                                         </span>
-
                                         break;
 
-
                                     case BasketStatus.AwaitingPaymentVerification:
-
                                         <span class="order-status pending">
                                             <i class="fa fa-hourglass-half"></i>
                                             در انتظار بررسی پرداخت
                                         </span>
-
                                         break;
-
 
                                     case BasketStatus.PaymentApproved:
-
                                         <span class="order-status paid">
-                                            <i class="fa fa-check"></i>
-                                            پرداخت تأیید شد
+                                            <i class="fa fa-check-circle"></i>
+                                            پرداخت تأیید شده
                                         </span>
-
                                         break;
-
 
                                     case BasketStatus.PaymentRejected:
-
                                         <span class="order-status rejected">
-                                            <i class="fa fa-times"></i>
-                                            پرداخت رد شد
+                                            <i class="fa fa-times-circle"></i>
+                                            پرداخت رد شده
                                         </span>
-
                                         break;
 
-
                                     case BasketStatus.Shipped:
-
                                         <span class="order-status shipped">
                                             <i class="fa fa-truck"></i>
                                             ارسال شده
                                         </span>
-
                                         break;
 
-
                                     case BasketStatus.Cancelled:
-
                                         <span class="order-status cancelled">
                                             <i class="fa fa-ban"></i>
                                             لغو شده
                                         </span>
-
                                         break;
 
-
                                     default:
-
                                         <span class="order-status">
                                             نامشخص
                                         </span>
-
                                         break;
                                 }
 
                             </div>
 
-
-                            <!-- =================================
-                                 Order Meta
-                                 ================================= -->
-
+                            <!-- Order Information -->
                             <div class="order-meta">
 
                                 <div class="order-meta-item">
-
                                     <span>
                                         <i class="fa fa-calendar"></i>
-                                        تاریخ ثبت سفارش
+                                        تاریخ ثبت
                                     </span>
-
                                     <strong>
-                                        @order.Created.ToString(
-                                                 "yyyy/MM/dd HH:mm")
+                                        @order.Created.ToString("yyyy/MM/dd HH:mm")
                                     </strong>
-
                                 </div>
-
 
                                 @if (order.PaidDate.HasValue)
                                 {
                                     <div class="order-meta-item">
-
                                         <span>
                                             <i class="fa fa-check-circle"></i>
                                             تاریخ تأیید پرداخت
                                         </span>
-
                                         <strong>
-                                            @order.PaidDate.Value.ToString(
-                                                     "yyyy/MM/dd HH:mm")
+                                            @order.PaidDate.Value.ToString("yyyy/MM/dd HH:mm")
                                         </strong>
-
                                     </div>
                                 }
-
 
                                 @if (order.ReceiptUploadedAt.HasValue)
                                 {
                                     <div class="order-meta-item">
-
                                         <span>
                                             <i class="fa fa-file-image-o"></i>
                                             آخرین ارسال رسید
                                         </span>
-
                                         <strong>
-                                            @order.ReceiptUploadedAt.Value.ToString(
-                                                     "yyyy/MM/dd HH:mm")
+                                            @order.ReceiptUploadedAt.Value.ToString("yyyy/MM/dd HH:mm")
                                         </strong>
-
                                     </div>
                                 }
 
-
                                 <div class="order-meta-item">
-
                                     <span>
                                         <i class="fa fa-mobile"></i>
                                         شماره تماس
                                     </span>
-
                                     <strong dir="ltr">
                                         @order.MobileNumber
                                     </strong>
-
                                 </div>
 
-
                                 <div class="order-meta-item order-address">
-
                                     <span>
                                         <i class="fa fa-map-marker"></i>
-                                        آدرس
+                                        آدرس تحویل
                                     </span>
-
                                     <strong>
                                         @order.Address
                                     </strong>
-
                                 </div>
 
                             </div>
 
-
-                            <!-- =================================
-                                 Rejected Payment
-                                 ================================= -->
-                            @if (order.Status ==
-                           BasketStatus.PaymentRejected)
+                            <!-- Rejected Payment -->
+                            @if (order.Status == BasketStatus.PaymentRejected)
                             {
                                 <div class="rejected-payment-box">
 
@@ -525,52 +315,32 @@
                                         </div>
 
                                         <div>
-
-                                            <h3>
-                                                پرداخت این سفارش رد شده است
-                                            </h3>
-
+                                            <h3>پرداخت سفارش تأیید نشده است</h3>
                                             <p>
-                                                لطفاً دلیل رد را بررسی کرده و
-                                                رسید صحیح را دوباره ارسال کنید.
+                                                لطفاً دلیل رد پرداخت را بررسی کنید
+                                                و در صورت نیاز رسید جدید ارسال کنید.
                                             </p>
-
                                         </div>
 
                                     </div>
 
-
-                                    @if (!string.IsNullOrWhiteSpace(
-                                   order.PaymentRejectionReason))
+                                    @if (!string.IsNullOrWhiteSpace(order.PaymentRejectionReason))
                                     {
                                         <div class="rejection-reason">
-
-                                            <span>
-                                                دلیل رد پرداخت
-                                            </span>
-
-                                            <p>
-                                                @order.PaymentRejectionReason
-                                            </p>
-
+                                            <span>دلیل رد پرداخت</span>
+                                            <p>@order.PaymentRejectionReason</p>
                                         </div>
                                     }
-
 
                                     <div class="resubmit-receipt">
 
                                         <div class="resubmit-header">
-
-                                            <h4>
-                                                ارسال مجدد رسید
-                                            </h4>
-
+                                            <h4>ارسال مجدد رسید پرداخت</h4>
                                             <p>
-                                                تصویر جدید رسید پرداخت را انتخاب کنید.
+                                                اطلاعات پرداخت جدید را وارد کرده
+                                                و تصویر رسید را بارگذاری کنید.
                                             </p>
-
                                         </div>
-
 
                                         <form asp-controller="Profile"
                                               asp-action="ResubmitReceipt"
@@ -586,11 +356,9 @@
 
                                             <div class="resubmit-inputs">
 
-                                                <!-- Payment Information -->
                                                 <div class="resubmit-payment-fields">
 
                                                     <div class="resubmit-field">
-
                                                         <label for="payer-card-@order.BasketId">
                                                             چهار رقم آخر کارت پرداخت‌کننده
                                                         </label>
@@ -606,11 +374,9 @@
                                                                dir="ltr"
                                                                placeholder="مثلاً 1234"
                                                                required />
-
                                                     </div>
 
                                                     <div class="resubmit-field">
-
                                                         <label for="tracking-code-@order.BasketId">
                                                             کد پیگیری بانکی
                                                         </label>
@@ -624,14 +390,12 @@
                                                                pattern="[0-9]{4,100}"
                                                                autocomplete="off"
                                                                dir="ltr"
-                                                               placeholder="کد پیگیری تراکنش جدید"
+                                                               placeholder="کد پیگیری تراکنش"
                                                                required />
-
                                                     </div>
 
                                                 </div>
 
-                                                <!-- Receipt Upload -->
                                                 <div class="receipt-upload-group">
 
                                                     <label class="receipt-file-label"
@@ -642,16 +406,11 @@
                                                         </span>
 
                                                         <span class="receipt-file-text">
-
-                                                            <strong>
-                                                                انتخاب رسید جدید
-                                                            </strong>
-
+                                                            <strong>انتخاب تصویر رسید</strong>
                                                             <small>
                                                                 JPG، JPEG، PNG یا WEBP
-                                                                — حداکثر ۵ مگابایت
+                                                                - حداکثر ۵ مگابایت
                                                             </small>
-
                                                         </span>
 
                                                     </label>
@@ -666,13 +425,9 @@
 
                                             </div>
 
-                                            <button type="submit"
-                                                    class="resubmit-btn">
-
+                                            <button type="submit" class="resubmit-btn">
                                                 <i class="fa fa-refresh"></i>
-
-                                                ارسال مجدد رسید
-
+                                                ارسال رسید جدید
                                             </button>
 
                                         </form>
@@ -682,113 +437,70 @@
                                 </div>
                             }
 
-
-                            <!-- =================================
-                                 Order Items
-                                 ================================= -->
-
+                            <!-- Products -->
                             <div class="order-items">
 
                                 <div class="order-items-header">
-
                                     <h3>
+                                        <i class="fa fa-shopping-basket"></i>
                                         محصولات سفارش
                                     </h3>
-
                                 </div>
 
-
-                                @if (order.BasketItems != null &&
-                               order.BasketItems.Any())
+                                @if (order.BasketItems != null && order.BasketItems.Any())
                                 {
                                     decimal orderTotal = 0;
 
-
                                     foreach (var item in order.BasketItems)
                                     {
-                                        var itemTotal =
-                                        item.Qty * item.UnitPrice;
-
+                                        var itemTotal = item.Qty * item.UnitPrice;
                                         orderTotal += itemTotal;
-
 
                                         <div class="order-item">
 
                                             <div class="order-product-name">
-
-                                                <span class="item-label">
-                                                    محصول
-                                                </span>
-
+                                                <span class="item-label">نام محصول</span>
                                                 <strong>
-                                                    @(item.Product?.ProductName
-                                                        ?? "محصول حذف شده")
+                                                    @(item.Product?.ProductName ?? "محصول حذف شده")
                                                 </strong>
-
                                             </div>
-
 
                                             <div class="order-item-detail">
-
-                                                <span>
-                                                    قیمت واحد
-                                                </span>
-
+                                                <span>قیمت واحد</span>
                                                 <strong>
-                                                    @item.UnitPrice.ToString("N0")
-                                                    تومان
+                                                    @item.UnitPrice.ToString("N0") تومان
                                                 </strong>
-
                                             </div>
-
 
                                             <div class="order-item-detail">
-
-                                                <span>
-                                                    تعداد
-                                                </span>
-
+                                                <span>تعداد</span>
                                                 <strong>
-                                                    @item.Qty
-                                                    عدد
+                                                    @item.Qty عدد
                                                 </strong>
-
                                             </div>
-
 
                                             <div class="order-item-detail item-total">
-
-                                                <span>
-                                                    جمع
-                                                </span>
-
+                                                <span>قیمت کل</span>
                                                 <strong>
-                                                    @itemTotal.ToString("N0")
-                                                    تومان
+                                                    @itemTotal.ToString("N0") تومان
                                                 </strong>
-
                                             </div>
 
                                         </div>
                                     }
 
-
+                                    <!-- Total -->
                                     <div class="order-total">
-
-                                        <span>
-                                            جمع کل سفارش
-                                        </span>
-
+                                        <span>مبلغ کل سفارش</span>
                                         <strong>
-                                            @orderTotal.ToString("N0")
-                                            تومان
+                                            @orderTotal.ToString("N0") تومان
                                         </strong>
-
                                     </div>
                                 }
                                 else
                                 {
                                     <div class="order-no-items">
+                                        <i class="fa fa-info-circle"></i>
                                         محصولی برای این سفارش ثبت نشده است.
                                     </div>
                                 }
@@ -796,7 +508,6 @@
                             </div>
 
                         </article>
-
                     }
 
                 </div>

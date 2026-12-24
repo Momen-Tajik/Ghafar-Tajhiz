@@ -468,76 +468,44 @@ namespace BusinessLogic.BasketServices
                 }
             }
 
-            var resultQuery =
-                query.Select(b => new AdminOrderDto
-                {
-                    AdminOrderId =
-                        b.BasketId,
+            var resultQuery = query.Select(b => new AdminOrderDto
+            {
+                AdminOrderId = b.BasketId,
 
-                    PaidDate =
-                        b.PaidDate,
+                Created = b.Created,
+                PaidDate = b.PaidDate,
 
-                    UserId =
-                        b.UserId,
+                UserId = b.UserId,
+                Address = b.Address ?? string.Empty,
+                MobileNumber = b.MobileNumber ?? string.Empty,
+                Status = b.Status,
 
-                    Address =
-                        b.Address ?? string.Empty,
+                UserName = b.User != null
+                ? b.User.FullName: string.Empty,
 
-                    MobileNumber =
-                        b.MobileNumber ?? string.Empty,
+                Items = b.BasketItems
+        .Select(i => i.Product.ProductName)
+        .ToList(),
 
-                    Status =
-                        b.Status,
+                ReceiptImage = b.ReceiptImage,
+                ReceiptUploadedAt = b.ReceiptUploadedAt,
+                PaymentVerifiedAt = b.PaymentVerifiedAt,
+                PayerCardLastFour = b.PayerCardLastFour,
+                BankTrackingCode = b.BankTrackingCode,
+                PaymentRejectionReason = b.PaymentRejectionReason
+            });
 
-                    UserName =
-                        b.User != null
-                            ? b.User.FullName
-                            : string.Empty,
+            resultQuery = sort.Trim().ToLowerInvariant() switch
+            {
+                "status" =>
+                    resultQuery.OrderByDescending(x => x.Status),
 
-                    Items =
-                        b.BasketItems
-                            .Select(i =>
-                                i.Product.ProductName)
-                            .ToList(),
+                "oldest" =>
+                    resultQuery.OrderBy(x => x.Created),
 
-                    ReceiptImage =
-                        b.ReceiptImage,
-
-                    ReceiptUploadedAt =
-                        b.ReceiptUploadedAt,
-
-                    PaymentVerifiedAt =
-                        b.PaymentVerifiedAt,
-
-                    PayerCardLastFour =
-                        b.PayerCardLastFour,
-
-                    BankTrackingCode =
-                        b.BankTrackingCode,
-
-                    PaymentRejectionReason =
-                        b.PaymentRejectionReason
-                });
-
-            resultQuery =
-                sort.Trim()
-                    .ToLowerInvariant() switch
-                {
-                    "status" =>
-                        resultQuery
-                            .OrderByDescending(
-                                x => x.Status),
-
-                    "oldest" =>
-                        resultQuery
-                            .OrderBy(
-                                x => x.PaidDate),
-
-                    _ =>
-                        resultQuery
-                            .OrderByDescending(
-                                x => x.PaidDate)
-                };
+                _ =>
+                    resultQuery.OrderByDescending(x => x.Created)
+            };
 
             return await resultQuery.ToListAsync();
         }

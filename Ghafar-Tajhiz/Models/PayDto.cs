@@ -37,5 +37,7 @@ namespace Ghafar_Tajhiz.Models
 
         [Required(ErrorMessage = "آپلود رسید الزامی است")]
         public IFormFile? Receipt { get; set; }
+
+        public bool SaveAsDefaultAddress { get; set; }
     }
 }

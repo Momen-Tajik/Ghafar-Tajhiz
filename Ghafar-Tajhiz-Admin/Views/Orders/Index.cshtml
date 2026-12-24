@@ -164,15 +164,10 @@
                                 <span class="ltr-value">@item.MobileNumber</span>
                             </td>
 
-                            <td class="col-hide-lg" data-label="تاریخ پرداخت">
-                                @if (item.PaidDate.HasValue)
-                                {
-                                    <span class="ltr-value">@item.PaidDate.Value.ToString("yyyy/MM/dd HH:mm")</span>
-                                }
-                                else
-                                {
-                                    <span class="muted">-</span>
-                                }
+                            <td class="col-hide-lg" data-label="تاریخ ثبت سفارش">
+                                <span class="ltr-value">
+                                    @item.Created.ToString("yyyy/MM/dd HH:mm")
+                                </span>
                             </td>
 
                             <td class="cell-wide" data-label="محصولات">

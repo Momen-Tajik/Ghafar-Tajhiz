@@ -24,9 +24,7 @@
                 </div>
 
                 <div class="mb-3">
-                    <label asp-for="UserName"
-                           class="form-label">
-                    </label>
+                    <label asp-for="UserName" class="form-label"></label>
 
                     <input asp-for="UserName"
                            class="form-control"
@@ -34,14 +32,11 @@
                            autocomplete="name" />
 
                     <span asp-validation-for="UserName"
-                          class="text-danger">
-                    </span>
+                          class="text-danger"></span>
                 </div>
 
                 <div class="mb-3">
-                    <label asp-for="PhoneNumber"
-                           class="form-label">
-                    </label>
+                    <label asp-for="PhoneNumber" class="form-label"></label>
 
                     <input asp-for="PhoneNumber"
                            class="form-control"
@@ -50,16 +45,14 @@
                            autocomplete="tel" />
 
                     <span asp-validation-for="PhoneNumber"
-                          class="text-danger">
-                    </span>
+                          class="text-danger"></span>
                 </div>
 
                 <div class="mb-3">
-                    <label asp-for="Password"
-                           class="form-label">
-                    </label>
+                    <label asp-for="Password" class="form-label"></label>
 
                     <div class="password-wrapper">
+
                         <button type="button"
                                 class="toggle-password"
                                 id="togglePassword"
@@ -72,17 +65,15 @@
                                id="passwordInput"
                                autocomplete="new-password"
                                dir="ltr" />
+
                     </div>
 
                     <span asp-validation-for="Password"
-                          class="text-danger">
-                    </span>
+                          class="text-danger"></span>
                 </div>
 
                 <div class="mb-3">
-                    <label asp-for="ConfirmPassword"
-                           class="form-label">
-                    </label>
+                    <label asp-for="ConfirmPassword" class="form-label"></label>
 
                     <input asp-for="ConfirmPassword"
                            class="form-control"
@@ -91,12 +82,12 @@
                            dir="ltr" />
 
                     <span asp-validation-for="ConfirmPassword"
-                          class="text-danger">
-                    </span>
+                          class="text-danger"></span>
                 </div>
 
                 <div class="mb-3">
                     <label class="terms">
+
                         <input type="checkbox"
                                id="acceptTerms"
                                name="AcceptTerms"
@@ -111,11 +102,11 @@
                             </a>
                             موافقم
                         </span>
+
                     </label>
                 </div>
 
-                <button type="submit"
-                        class="btn-register">
+                <button type="submit" class="btn-register">
                     ثبت نام
                 </button>
 
@@ -134,34 +125,86 @@
     </div>
 </div>
 
+
+<!-- Terms Modal -->
 <div class="modal fade"
      id="termsModal"
      tabindex="-1"
-     aria-hidden="true">
+     aria-hidden="true"
+     dir="rtl">
 
     <div class="modal-dialog modal-lg modal-dialog-centered">
 
         <div class="modal-content">
 
             <div class="modal-header">
-                <h5 class="modal-title">
-                    قوانین و مقررات
-                </h5>
 
+                <!-- Close Button -->
                 <button type="button"
                         class="btn-close"
                         data-bs-dismiss="modal"
                         aria-label="بستن">
                 </button>
+
+                <!-- Title -->
+                <h5 class="modal-title">
+                    قوانین و مقررات
+                </h5>
+
             </div>
 
             <div class="modal-body">
-                <p>
-                    شرایط و قوانین استفاده از سامانه قهار تجهیز...
+
+                <h6 class="fw-bold mb-3">
+                    قوانین و مقررات غفار تجهیز
+                </h6>
+
+                <ol class="lh-lg pe-3 mb-3">
+
+                    <li>
+                        کاربران موظف‌اند هنگام ثبت‌نام، اطلاعات صحیح و معتبر وارد کنند.
+                    </li>
+
+                    <li>
+                        مسئولیت حفظ رمز عبور و امنیت حساب کاربری بر عهده کاربر است.
+                    </li>
+
+                    <li>
+                        پیش از ثبت سفارش، مشخصات محصول، قیمت و شرایط خرید را بررسی کنید.
+                    </li>
+
+                    <li>
+                        ثبت سفارش به معنای پذیرش شرایط فروش و پرداخت اعلام‌شده در سایت است.
+                    </li>
+
+                    <li>
+                        کاربران متعهد می‌شوند از خدمات سایت در چارچوب قوانین جمهوری اسلامی ایران استفاده کنند.
+                    </li>
+
+                    <li>
+                        اطلاعات شخصی کاربران صرفاً برای ارائه خدمات و پیگیری سفارش‌ها استفاده خواهد شد.
+                    </li>
+
+                    <li>
+                        غفار تجهیز حق به‌روزرسانی قوانین و مقررات را برای خود محفوظ می‌دارد.
+                    </li>
+
+                </ol>
+
+                <hr />
+
+                <p class="mb-2">
+                    با ثبت‌نام در وب‌سایت، مطالعه و پذیرش قوانین فوق را تأیید می‌کنید.
                 </p>
+
+                <p class="fw-bold mb-0">
+                    از اعتماد شما سپاسگزاریم.
+                </p>
+
             </div>
 
         </div>
-    </div>
-</div>
 
+    </div>
+
+</div>

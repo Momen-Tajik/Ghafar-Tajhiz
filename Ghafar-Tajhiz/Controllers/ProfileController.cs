@@ -1,4 +1,5 @@
-﻿using BusinessLogic.FavoriteServices;
+﻿
+using BusinessLogic.FavoriteServices;
 using BusinessLogic.ProfileServices;
 using BusinessLogic.ProfileServices.Models;
 using DataAccess.Enums;
@@ -28,7 +29,7 @@ namespace Ghafar_Tajhiz.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index(
+        public async Task<IActionResult> Orders(
             string? search,
             BasketStatus? status,
             string sort = "paiddate")
@@ -38,14 +39,13 @@ namespace Ghafar_Tajhiz.Controllers
             if (user == null)
                 return Challenge();
 
-            var model =
-                await _profileService.GetUserProfile(
-                    user.Id,
-                    user.FullName ?? "کاربر",
-                    user.PhoneNumber ?? string.Empty,
-                    search,
-                    status,
-                    sort);
+            var model = await _profileService.GetUserProfile(
+                user.Id,
+                user.FullName ?? "کاربر",
+                user.PhoneNumber ?? string.Empty,
+                search,
+                status,
+                sort);
 
             return View(model);
         }
@@ -53,14 +53,14 @@ namespace Ghafar_Tajhiz.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ResubmitReceipt(
-     ResubmitReceiptDto model)
+            ResubmitReceiptDto model)
         {
             if (!ModelState.IsValid)
             {
                 TempData["Error"] =
                     "اطلاعات واردشده معتبر نیست. لطفاً اطلاعات پرداخت و رسید را بررسی کنید.";
 
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(Orders));
             }
 
             var user = await _userManager.GetUserAsync(User);
@@ -80,13 +80,13 @@ namespace Ghafar_Tajhiz.Controllers
                 TempData["Error"] =
                     "ارسال مجدد رسید انجام نشد. وضعیت سفارش را بررسی کنید.";
 
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(Orders));
             }
 
             TempData["Success"] =
                 "رسید جدید با موفقیت ارسال شد و در انتظار بررسی است.";
 
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Orders));
         }
 
         [HttpGet]

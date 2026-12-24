@@ -61,13 +61,12 @@
 
                         <span>شماره کارت فروشگاه</span>
 
-                        <!-- شماره کارت واقعی فروشگاه را جایگزین کن -->
                         <strong dir="ltr">
-                            0000 - 0000 - 0000 - 0000
+                            6104 - 3386 - 2027 - 6218
                         </strong>
 
                         <small>
-                            به نام صاحب حساب فروشگاه غفار تجهیز
+                            به نام مومن تاجیک
                         </small>
 
                     </div>
@@ -271,8 +270,21 @@
                             <textarea id="address"
                                       name="Address"
                                       required
+                                      minlength="10"
+                                      maxlength="500"
                                       rows="4"
-                                      placeholder="آدرس کامل خود را وارد کنید..."></textarea>
+                                      placeholder="آدرس کامل خود را وارد کنید...">@ViewBag.DefaultAddress</textarea>
+
+                            <div class="save-default-address">
+                                <input type="checkbox"
+                                       id="saveAsDefaultAddress"
+                                       name="SaveAsDefaultAddress"
+                                       value="true" />
+
+                                <label for="saveAsDefaultAddress">
+                                    ذخیره این آدرس به‌عنوان آدرس پیش‌فرض من
+                                </label>
+                            </div>
                         </div>
 
                         <div class="cart-field">
@@ -288,6 +300,7 @@
                                    maxlength="11"
                                    autocomplete="tel"
                                    dir="ltr"
+                                   value="@ViewBag.DefaultMobile"
                                    placeholder="09xxxxxxxxx" />
                         </div>
 
@@ -401,4 +414,4 @@
         </div>
     }
 
-</div>
+</div>  

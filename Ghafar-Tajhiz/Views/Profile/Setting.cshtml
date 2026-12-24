@@ -1,0 +1,128 @@
+﻿@model Ghafar_Tajhiz.Models.Settings.SettingsViewModel
+
+@{
+    ViewData["Title"] = "تنظیمات حساب";
+}
+
+<div class="container my-5">
+
+    <h1 class="mb-4">تنظیمات حساب کاربری</h1>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <div class="card p-4 mb-4">
+
+        <h4 class="mb-3">اطلاعات شخصی</h4>
+
+        <form asp-action="UpdateProfile"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="All"
+                 class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="FullName" class="form-label">
+                    نام و نام خانوادگی
+                </label>
+
+                <input asp-for="FullName"
+                       class="form-control" />
+
+                <span asp-validation-for="FullName"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Mobile" class="form-label">
+                    شماره موبایل
+                </label>
+
+                <input asp-for="Mobile"
+                       class="form-control"
+                       dir="ltr" />
+
+                <span asp-validation-for="Mobile"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="DefaultAddress" class="form-label">
+                    آدرس پیش‌فرض
+                </label>
+
+                <textarea asp-for="DefaultAddress"
+                          class="form-control"
+                          rows="4"></textarea>
+
+                <span asp-validation-for="DefaultAddress"
+                      class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                ذخیره اطلاعات
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <div class="card p-4">
+
+        <h4 class="mb-3">تغییر رمز عبور</h4>
+
+        <form asp-action="ChangePassword"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label class="form-label">رمز عبور فعلی</label>
+
+                <input name="CurrentPassword"
+                       type="password"
+                       class="form-control"
+                       required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">رمز عبور جدید</label>
+
+                <input name="NewPassword"
+                       type="password"
+                       class="form-control"
+                       required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">تکرار رمز عبور جدید</label>
+
+                <input name="ConfirmPassword"
+                       type="password"
+                       class="form-control"
+                       required />
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                تغییر رمز عبور
+            </button>
+
+        </form>
+
+    </div>
+
+</div>

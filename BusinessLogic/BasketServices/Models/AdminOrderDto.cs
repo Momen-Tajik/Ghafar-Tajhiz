@@ -36,5 +36,7 @@ namespace BusinessLogic.BasketServices.Models
         public string? PayerCardLastFour { get; set; }
 
         public string? BankTrackingCode { get; set; }
+
+        public DateTime Created { get; set; }
     }
 }
