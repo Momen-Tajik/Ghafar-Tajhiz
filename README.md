@@ -247,13 +247,15 @@ Main entities include:
 
 **Dashboard**
 
-
+<img width="1920" height="972" alt="5" src="https://github.com/user-attachments/assets/b94d6d74-b8c2-4249-ae81-4ac0c08bf4c1" />
 
 **Product Management**
 
+<img width="1920" height="971" alt="6" src="https://github.com/user-attachments/assets/ecb928f9-5849-4964-a291-bc4c20585d5b" />
 
 **Order Management**
 
+<img width="1920" height="975" alt="7" src="https://github.com/user-attachments/assets/d09c2f9c-884c-45cf-97c3-de082dc12363" />
 
 ---
 
